@@ -1,0 +1,32 @@
+identifier: service
+title: Service
+icon: Service
+schema:
+  properties:
+    name:
+      type: string
+    owner:
+      type: string
+    repository:
+      type: string
+      format: uri
+    image:
+      type: string
+    environment:
+      type: string
+      enum: [dev, prod]
+    version:
+      type: string
+    url:
+      type: string
+      format: uri
+    health:
+      type: string
+      enum: [unknown, healthy, degraded]
+    securityScore:
+      type: number
+      minimum: 0
+      maximum: 100
+  required:
+    - name
+

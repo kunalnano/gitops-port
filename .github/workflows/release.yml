@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+
+permissions:
+  contents: write
+  packages: write
+  pull-requests: write
+
+env:
+  IMAGE_OWNER: ${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}
+  IMAGE_NAME: ghcr.io/${{ env.IMAGE_OWNER }}/gitops-demo-app
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set image tag
+        id: meta
+        run: |
+          TAG=${GITHUB_SHA::12}
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
+            ${{ env.IMAGE_NAME }}:latest
+
+      - name: Update deployment image tag (base)
+        run: |
+          set -euo pipefail
+          FILE=k8s/base/deployment.yaml
+          IMG_NAME=${{ env.IMAGE_NAME }}
+          NEW_TAG=${{ steps.meta.outputs.tag }}
+          # Replace any image: line in base deployment with our image:tag
+          sed -i.bak -E "s#^(\s*image:\s*).*$#\1${IMG_NAME}:${NEW_TAG}#" "$FILE"
+          rm -f "$FILE.bak"
+
+      - name: Create PR to bump image tag
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(k8s): bump image to ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          title: "Bump image tag to ${{ steps.meta.outputs.tag }} (dev)"
+          body: |
+            This PR updates Kustomize to use image:
+            `${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}`
+          branch: chore/bump-image-${{ steps.meta.outputs.tag }}
+          labels: ci, gitops

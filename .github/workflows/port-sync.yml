@@ -1,0 +1,62 @@
+name: Port Sync
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'port/**'
+      - 'k8s/**'
+
+permissions:
+  contents: read
+
+jobs:
+  port-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upsert Dev service entity in Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: demo-app-dev
+          blueprint: service
+          properties: |
+            {
+              "name": "demo-app",
+              "owner": "platform-team",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}/gitops-demo-app:${{ github.sha }}",
+              "environment": "dev",
+              "version": "${{ github.sha }}",
+              "url": "https://demo-dev.example.com/",
+              "health": "unknown",
+              "securityScore": 0
+            }
+
+      - name: Upsert Prod service entity in Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: demo-app-prod
+          blueprint: service
+          properties: |
+            {
+              "name": "demo-app",
+              "owner": "platform-team",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}/gitops-demo-app:${{ github.sha }}",
+              "environment": "prod",
+              "version": "${{ github.sha }}",
+              "url": "https://demo.example.com/",
+              "health": "unknown",
+              "securityScore": 0
+            }
