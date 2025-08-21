@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 
 # Install dependencies separately to leverage Docker layer caching
@@ -8,7 +8,7 @@ RUN npm ci --ignore-scripts || npm i --ignore-scripts
 FROM base AS prod-deps
 RUN npm prune --omit=dev
 
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=prod-deps /app/node_modules ./node_modules
