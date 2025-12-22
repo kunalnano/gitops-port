@@ -146,7 +146,7 @@ jobs:
             }
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v5
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: "feat: scaffold new service ${{ steps.parse.outputs.service_name }}"
           title: "feat: New service - ${{ steps.parse.outputs.service_name }}"
