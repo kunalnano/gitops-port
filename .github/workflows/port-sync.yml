@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Log Port sync start
         run: echo "Syncing Port blueprints..."
@@ -39,7 +39,7 @@ jobs:
     needs: sync-blueprints
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Sync Platform Team
         uses: port-labs/port-github-action@v1
@@ -173,7 +173,7 @@ jobs:
     needs: sync-blueprints
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Sync Dev Environment
         uses: port-labs/port-github-action@v1
@@ -244,7 +244,7 @@ jobs:
     needs: [sync-teams, sync-environments]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Sync User Service
         uses: port-labs/port-github-action@v1
