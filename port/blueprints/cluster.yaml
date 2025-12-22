@@ -1,0 +1,76 @@
+identifier: cluster
+title: Kubernetes Cluster
+icon: Cluster
+schema:
+  properties:
+    name:
+      type: string
+      title: Cluster Name
+    provider:
+      type: string
+      title: Provider
+      enum:
+        - minikube
+        - kind
+        - rancher-desktop
+        - docker-desktop
+        - k3s
+        - eks
+        - gke
+        - aks
+      enumColors:
+        minikube: blue
+        kind: green
+        rancher-desktop: purple
+        docker-desktop: bronze
+        k3s: orange
+        eks: orange
+        gke: blue
+        aks: blue
+    kubernetes_version:
+      type: string
+      title: Kubernetes Version
+    node_count:
+      type: number
+      title: Node Count
+      minimum: 1
+    region:
+      type: string
+      title: Region
+    status:
+      type: string
+      title: Status
+      enum:
+        - running
+        - stopped
+        - provisioning
+        - error
+      enumColors:
+        running: green
+        stopped: bronze
+        provisioning: orange
+        error: red
+    cpu_capacity:
+      type: string
+      title: Total CPU Capacity
+    memory_capacity:
+      type: string
+      title: Total Memory Capacity
+    ingress_controller:
+      type: string
+      title: Ingress Controller
+      enum:
+        - nginx
+        - traefik
+        - contour
+        - istio
+        - none
+    argocd_installed:
+      type: boolean
+      title: Argo CD Installed
+    monitoring_enabled:
+      type: boolean
+      title: Monitoring Enabled
+  required:
+    - name
+    - provider

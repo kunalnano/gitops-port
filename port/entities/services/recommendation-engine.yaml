@@ -1,0 +1,26 @@
+identifier: recommendation-engine
+title: Recommendation Engine
+blueprint: service
+properties:
+  name: recommendation-engine
+  description: ML-powered product recommendations
+  type: backend
+  language: python
+  framework: FastAPI
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/recommendation-engine:v1.3.0
+  tier: tier3-standard
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/recommendation-engine
+  runbook: https://wiki.acme.io/runbooks/recommendation-engine
+  documentation: https://docs.acme.io/recommendation-engine
+  slack_channel: "#ml-recommendations"
+  test_coverage: 65
+  security_score: 76
+  last_incident: "2024-08-12T09:30:00Z"
+  slo_target: 98.0
+relations:
+  owner_team: data-team
+  depends_on:
+    - analytics-engine
+    - user-service

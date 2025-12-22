@@ -1,0 +1,19 @@
+identifier: order-service-dev
+title: Order Service (Dev)
+blueprint: deployment
+properties:
+  version: v4.2.0
+  image_tag: v4.2.0
+  replicas: 1
+  status: running
+  last_deployed_at: "2024-12-21T09:15:00Z"
+  deployed_by: github-actions
+  commit_sha: def456ghi
+  cpu_request: 200m
+  memory_request: 256Mi
+  cpu_limit: 1000m
+  memory_limit: 1Gi
+  health_status: healthy
+relations:
+  service: order-service
+  environment: env-dev

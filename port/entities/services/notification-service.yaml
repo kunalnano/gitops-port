@@ -1,0 +1,23 @@
+identifier: notification-service
+title: Notification Service
+blueprint: service
+properties:
+  name: notification-service
+  description: Email, SMS, and push notification delivery
+  type: worker
+  language: python
+  framework: Celery
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/notification-service:v2.1.4
+  tier: tier2-important
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/notification-service
+  runbook: https://wiki.acme.io/runbooks/notification-service
+  documentation: https://docs.acme.io/notification-service
+  slack_channel: "#notifications"
+  test_coverage: 68
+  security_score: 82
+  last_incident: "2024-11-28T10:15:00Z"
+  slo_target: 99.0
+relations:
+  owner_team: platform-team

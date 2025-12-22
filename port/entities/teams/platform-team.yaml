@@ -1,0 +1,12 @@
+identifier: platform-team
+title: Platform Team
+blueprint: team
+properties:
+  name: Platform Team
+  description: Core platform infrastructure and developer experience
+  slack_channel: "#platform-eng"
+  email: platform@acme.io
+  oncall_schedule: https://pagerduty.com/schedules/platform
+  manager: Sarah Chen
+  team_size: 8
+  cost_center: ENG-001

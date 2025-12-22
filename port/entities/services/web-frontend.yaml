@@ -1,0 +1,27 @@
+identifier: web-frontend
+title: Web Frontend
+blueprint: service
+properties:
+  name: web-frontend
+  description: Main customer-facing web application
+  type: frontend
+  language: typescript
+  framework: Next.js
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/web-frontend:v5.1.0
+  tier: tier1-critical
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/web-frontend
+  runbook: https://wiki.acme.io/runbooks/web-frontend
+  documentation: https://docs.acme.io/web-frontend
+  slack_channel: "#web-frontend"
+  test_coverage: 82
+  security_score: 88
+  last_incident: "2024-12-01T13:00:00Z"
+  slo_target: 99.9
+relations:
+  owner_team: frontend-team
+  depends_on:
+    - user-service
+    - order-service
+    - auth-service

@@ -1,0 +1,27 @@
+identifier: order-service
+title: Order Service
+blueprint: service
+properties:
+  name: order-service
+  description: Order processing, fulfillment, and tracking
+  type: backend
+  language: java
+  framework: Spring Boot
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/order-service:v4.2.0
+  tier: tier1-critical
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/order-service
+  runbook: https://wiki.acme.io/runbooks/order-service
+  documentation: https://docs.acme.io/order-service
+  slack_channel: "#order-service"
+  test_coverage: 78
+  security_score: 85
+  last_incident: "2024-12-18T09:45:00Z"
+  slo_target: 99.9
+relations:
+  owner_team: commerce-team
+  depends_on:
+    - user-service
+    - inventory-service
+    - payment-gateway

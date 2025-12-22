@@ -1,0 +1,23 @@
+identifier: inventory-service
+title: Inventory Service
+blueprint: service
+properties:
+  name: inventory-service
+  description: Product inventory and stock management
+  type: backend
+  language: python
+  framework: FastAPI
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/inventory-service:v1.9.2
+  tier: tier2-important
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/inventory-service
+  runbook: https://wiki.acme.io/runbooks/inventory-service
+  documentation: https://docs.acme.io/inventory-service
+  slack_channel: "#inventory-service"
+  test_coverage: 72
+  security_score: 78
+  last_incident: "2024-12-20T16:30:00Z"
+  slo_target: 99.5
+relations:
+  owner_team: commerce-team

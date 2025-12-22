@@ -1,0 +1,59 @@
+name: Scale Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      port_payload:
+        description: "Port action payload"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse Port Payload
+        id: parse
+        run: |
+          DEPLOYMENT_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.entity.identifier')
+          REPLICAS=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.replicas')
+          RUN_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.context.runId')
+
+          echo "deployment_id=$DEPLOYMENT_ID" >> $GITHUB_OUTPUT
+          echo "replicas=$REPLICAS" >> $GITHUB_OUTPUT
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+
+      - name: Report In Progress to Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "IN_PROGRESS"
+          logMessage: "Scaling ${{ steps.parse.outputs.deployment_id }} to ${{ steps.parse.outputs.replicas }} replicas..."
+
+      - name: Scale Deployment
+        run: |
+          echo "Scaling deployment ${{ steps.parse.outputs.deployment_id }} to ${{ steps.parse.outputs.replicas }} replicas"
+          # In production, this would update the kustomize patch
+          sleep 2
+
+      - name: Report Success to Port
+        if: success()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "SUCCESS"
+          logMessage: "Successfully scaled to ${{ steps.parse.outputs.replicas }} replicas"

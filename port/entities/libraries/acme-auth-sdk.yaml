@@ -1,0 +1,16 @@
+identifier: acme-auth-sdk
+title: ACME Auth SDK
+blueprint: library
+properties:
+  name: "@acme/auth-sdk"
+  version: 3.2.1
+  language: typescript
+  package_manager: npm
+  repository: https://github.com/kunalnano/acme-auth-sdk
+  package_url: https://npm.pkg.github.com/@acme/auth-sdk
+  description: Authentication SDK for ACME services
+  is_internal: true
+  maintainer: security-team
+  license: MIT
+relations:
+  owner_team: security-team

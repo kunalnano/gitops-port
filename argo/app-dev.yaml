@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/OWNER/REPO.git
+    repoURL: https://github.com/kunalnano/gitops-port.git
     targetRevision: main
     path: k8s/overlays/dev
   destination:

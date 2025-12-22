@@ -1,0 +1,15 @@
+identifier: auth-api
+title: Auth API
+blueprint: api
+properties:
+  name: Auth API
+  version: v3
+  type: REST
+  base_path: /api/v3/auth
+  documentation_url: https://docs.acme.io/api/auth
+  openapi_spec: https://api.acme.io/openapi/auth.yaml
+  authentication: none
+  rate_limit: 100
+  is_public: true
+relations:
+  service: auth-service

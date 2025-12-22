@@ -1,85 +1,281 @@
-GitOps Demo with Argo CD, GitHub Actions, Security Scans, and Port.io
+# GitOps Workshop with Port.io Developer Portal
 
-Overview
-- Simple Node/Express app containerized with Docker.
-- Kubernetes manifests with Kustomize overlays for dev/prod.
-- Argo CD Application manifests for GitOps sync.
-- GitHub Actions for CI (test/build) and Release (build/push image + bump manifests via PR).
-- Security pipelines: CodeQL, Trivy (FS and Image), and Gitleaks.
-- Port.io blueprints/entities and a workflow template to sync data to Port.
+A comprehensive end-to-end GitOps demo showcasing modern DevOps practices with Argo CD, GitHub Actions, Kubernetes, and Port.io software catalog integration.
 
-Repo Layout
-- `app/`: Demo service (Node.js + Express), tests, Dockerfile.
-- `k8s/`: Base manifests and Kustomize overlays (`dev`, `prod`).
-- `argo/`: Argo CD `Application` CRs pointing to overlays.
-- `.github/workflows/`: CI, Release, Security, and Port sync workflows.
-- `port/`: Example blueprint and entity definitions for Port.
+## What This Demo Covers
 
-Prerequisites
-- Kubernetes cluster and Argo CD installed (namespace `argocd`).
-- GitHub repository with Actions enabled and access to GHCR (GitHub Container Registry).
-- Optional for Port: Port client credentials in repo secrets.
+| Topic | Components |
+|-------|------------|
+| **GitOps** | Argo CD, Kustomize overlays, Git as source of truth |
+| **CI/CD** | GitHub Actions for testing, building, releasing |
+| **Security** | CodeQL, Trivy (SCA & container), Gitleaks |
+| **Developer Portal** | Port.io blueprints, entities, scorecards, self-service |
+| **Local Dev** | Minikube, Kind, Rancher Desktop, Docker Desktop |
 
-1) Fork and Replace Placeholders
-- Replace `OWNER` and repo placeholders in:
-  - `k8s/base/deployment.yaml` (image: `ghcr.io/OWNER/gitops-demo-app:...`)
-  - `argo/app-*.yaml` (`repoURL: https://github.com/OWNER/REPO.git`)
-- Or let the Release workflow update the image automatically based on your repo owner.
+## Repository Structure
 
-2) GitHub Actions, GHCR, and Image Owner variable
-- No extra secrets are required to push to GHCR; `GITHUB_TOKEN` has `packages: write` in `release.yml`.
-- On pushes to `main` that touch `app/**`:
-  - Builds and pushes `ghcr.io/<your-owner>/gitops-demo-app:<short-sha>` and `:latest`.
-  - Opens a PR that updates `k8s/base/deployment.yaml` to the new image tag.
-- On PRs / pushes, `ci.yml` runs Node tests and a local docker build.
-- Optional: Set repo variable `IMAGE_OWNER` (Settings → Variables → Actions) to override image owner; defaults to your GitHub org/user.
+```
+├── app/                          # Demo Node.js/Express application
+│   ├── src/index.js             # Main application
+│   ├── test/app.test.js         # Unit tests
+│   ├── Dockerfile               # Multi-stage container build
+│   └── package.json
+│
+├── k8s/                          # Kubernetes manifests
+│   ├── base/                    # Base deployment & service
+│   └── overlays/
+│       ├── dev/                 # Dev environment (1 replica)
+│       └── prod/                # Prod environment (3 replicas)
+│
+├── argo/                         # Argo CD Application manifests
+│   ├── app-dev.yaml
+│   └── app-prod.yaml
+│
+├── port/                         # Port.io configuration
+│   ├── blueprints/              # Entity schemas (7 blueprints)
+│   ├── entities/                # Sample data (40+ entities)
+│   ├── scorecards/              # Production readiness rules
+│   └── actions/                 # Self-service actions (7 actions)
+│
+├── .github/workflows/            # GitHub Actions
+│   ├── ci.yml                   # Test & build on PRs
+│   ├── release.yml              # Build, push, bump manifests
+│   ├── port-sync.yml            # Sync entities to Port
+│   ├── security.yml             # Trivy & Gitleaks scans
+│   ├── codeql.yml               # CodeQL analysis
+│   ├── deploy.yml               # Port self-service deploy
+│   ├── scale.yml                # Port self-service scale
+│   ├── rollback.yml             # Port self-service rollback
+│   ├── restart.yml              # Port self-service restart
+│   └── scaffold-service.yml     # Port self-service new service
+│
+└── docs/
+    └── LOCAL_SETUP.md           # Local Kubernetes setup guide
+```
 
-3) Security Pipelines
-- `Security Scans` workflow runs:
-  - Trivy FS scan (SCA) on the repo and uploads SARIF to the Security tab.
-  - Gitleaks for secret detection; results uploaded as SARIF.
-  - On push to main, Trivy scans the pushed image in GHCR.
-- `CodeQL` workflow analyzes JavaScript code and reports security findings.
+## Port.io Software Catalog
 
-4) Argo CD Setup
-- Edit `argo/app-dev.yaml` and `argo/app-prod.yaml`:
-  - Set `spec.source.repoURL` to your fork.
-  - Optionally set `targetRevision` to your default branch.
-- Apply to your cluster:
-  - `kubectl apply -n argocd -f argo/app-dev.yaml`
- - `kubectl apply -n argocd -f argo/app-prod.yaml`
-- Argo CD will create namespaces (`demo-dev`, `demo-prod`) and sync overlays.
+### Blueprints (Entity Types)
 
-Ingress (NGINX)
-- Each overlay includes an `Ingress` using the `nginx` ingress class.
-- Hosts: `demo-dev.example.com` (dev) and `demo.example.com` (prod). Update these to your domains.
-- Ensure your cluster has an ingress controller and DNS points to it.
+| Blueprint | Description | Key Properties |
+|-----------|-------------|----------------|
+| **Team** | Engineering teams | name, slack_channel, oncall_schedule, manager |
+| **Environment** | Deployment targets | type (dev/staging/prod), cluster, auto_deploy |
+| **Service** | Microservices | language, tier, lifecycle, test_coverage, security_score |
+| **Deployment** | Running instances | version, replicas, status, health_status |
+| **API** | REST/GraphQL endpoints | type, authentication, rate_limit, deprecation_date |
+| **Library** | Shared packages | language, package_manager, is_internal |
+| **Cluster** | K8s clusters | provider, kubernetes_version, ingress_controller |
 
-5) Port.io Integration
-- Files:
-  - `port/blueprints/service.yaml`: Example blueprint for a service.
-  - `port/entities/*.yaml`: Example entities for dev/prod.
-  - `.github/workflows/port-sync.yml`: Workflow wired to Port’s official GitHub Action to upsert entities.
-- To enable sync:
-  - Create repo secrets: `PORT_CLIENT_ID`, `PORT_CLIENT_SECRET`, `PORT_BASE_URL` (e.g., `https://api.getport.io`).
-  - The workflow upserts `demo-app-dev` and `demo-app-prod` entities using `port-labs/port-github-action@v1`.
-  - Customize properties or extend the workflow to sync additional entities or blueprints.
+### Entity Relationships
 
-6) Local Development
-- Run locally:
-  - `cd app && npm i && npm start`
-  - Visit `http://localhost:3000` and health at `/healthz`.
-- Test:
-  - `cd app && npm test`
+```
+┌─────────┐      owns       ┌─────────────┐     provides    ┌───────┐
+│  Team   │────────────────▶│   Service   │───────────────▶│  API  │
+└─────────┘                 └─────────────┘                 └───────┘
+     │                            │
+     │                            │ deployed to
+     │ maintains                  ▼
+     │                      ┌─────────────┐
+     │                      │ Deployment  │
+     │                      └─────────────┘
+     │                            │
+     ▼                            ▼
+┌─────────┐                ┌─────────────┐
+│ Library │                │ Environment │
+└─────────┘                └─────────────┘
+```
 
-7) Best Practices Included
-- Image immutability: Release workflow tags images with short SHA and updates manifests via PR for auditability.
-- Environments via overlays: dev/prod kustomize overlays with different replica counts.
-- Security by default: CodeQL, Trivy, and Gitleaks integrated; Dependabot for updates.
-- GitOps source of truth: Argo CD tracks overlay paths; drift auto-heal + prune enabled.
-- Port integration hooks: Blueprints + workflow template to bring software catalog and deploys together.
+### Sample Data Included
 
-Next Ideas
-- Add Ingress/Route/Certificate resources per environment.
-- Add automated smoke tests post-deploy and Port events on deploy success/failure.
-- Extend Port entities to map Argo CD app status and Trivy/CodeQL scores.
+- **6 Teams**: Platform, Commerce, Payments, Frontend, Data, Security
+- **14 Services**: user-service, auth-service, order-service, payment-gateway, etc.
+- **3 Environments**: Development, Staging, Production
+- **8 Deployments**: Service instances across environments
+- **6 APIs**: REST and GraphQL endpoints
+- **4 Libraries**: Internal shared packages
+- **1 Cluster**: Local development cluster
+
+### Scorecards
+
+| Scorecard | Blueprint | Rules |
+|-----------|-----------|-------|
+| **Production Readiness** | Service | Documentation, runbook, test coverage (60%+, 80%+), security score, PagerDuty, SLO target |
+| **Deployment Health** | Deployment | Running status, healthy, multiple replicas, resource limits |
+| **API Maturity** | API | Documentation, OpenAPI spec, authentication, rate limiting |
+| **Team Maturity** | Team | Slack channel, email, on-call schedule, manager, cost center |
+
+### Self-Service Actions
+
+| Action | Blueprint | Description |
+|--------|-----------|-------------|
+| **Deploy Service** | Deployment | Deploy a service to an environment |
+| **Scale Service** | Deployment | Scale replicas up or down |
+| **Rollback Deployment** | Deployment | Rollback to a previous version |
+| **Restart Service** | Deployment | Rolling restart of pods |
+| **Promote to Prod** | Deployment | Promote staging to production (with approval) |
+| **Create New Service** | Service | Scaffold a new microservice from template |
+| **Run Security Scan** | Service | Trigger a security scan on demand |
+
+## Quick Start
+
+### Prerequisites
+
+- Git
+- Docker
+- kubectl
+- Local Kubernetes (see [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md))
+- Port.io account ([sign up free](https://www.getport.io/))
+
+### 1. Clone and Setup
+
+```bash
+git clone https://github.com/kunalnano/gitops-port.git
+cd gitops-port
+```
+
+### 2. Start Local Kubernetes
+
+```bash
+# Using Minikube (recommended)
+minikube start --cpus=4 --memory=8192
+minikube addons enable ingress
+```
+
+### 3. Install Argo CD
+
+```bash
+kubectl create namespace argocd
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+# Wait for Argo CD
+kubectl wait --for=condition=available --timeout=300s deployment/argocd-server -n argocd
+
+# Get password
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+```
+
+### 4. Deploy Applications
+
+```bash
+kubectl apply -f argo/app-dev.yaml
+kubectl apply -f argo/app-prod.yaml
+```
+
+### 5. Access Argo CD
+
+```bash
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+# Open https://localhost:8080 (admin / <password from step 3>)
+```
+
+### 6. Configure Port.io
+
+Add GitHub secrets:
+- `PORT_CLIENT_ID`
+- `PORT_CLIENT_SECRET`
+- `PORT_BASE_URL` (default: `https://api.getport.io`)
+
+Then trigger the Port Sync workflow manually or push changes to sync entities.
+
+## Workshop Scenarios
+
+### Scenario 1: Visualize Your Catalog
+
+1. Open Port.io dashboard
+2. View service dependencies graph
+3. Filter services by team, tier, or lifecycle
+4. Check scorecard compliance across services
+
+### Scenario 2: Deploy via Self-Service
+
+1. In Port, navigate to a deployment entity
+2. Click "Deploy Service" action
+3. Select environment and image tag
+4. Watch GitHub Action execute
+5. See deployment status update in Port
+
+### Scenario 3: Production Readiness Review
+
+1. View the Production Readiness scorecard
+2. Identify services missing documentation or runbooks
+3. Check which services have low test coverage
+4. See security scores across all services
+
+### Scenario 4: Scaffold New Service
+
+1. Click "Create New Service" action
+2. Fill in: name, type, language, owner team
+3. GitHub Action creates PR with:
+   - Service directory structure
+   - Kubernetes manifests
+   - Port entity
+
+### Scenario 5: Incident Response
+
+1. View degraded deployments in Port
+2. Use "Restart Service" action
+3. Or "Rollback Deployment" to previous version
+4. Track action execution in real-time
+
+## CI/CD Pipeline
+
+```
+┌─────────┐     ┌─────────┐     ┌─────────┐     ┌─────────┐
+│  Push   │────▶│   CI    │────▶│ Release │────▶│ GitOps  │
+│  Code   │     │  Test   │     │  Build  │     │  Sync   │
+└─────────┘     └─────────┘     └─────────┘     └─────────┘
+                    │               │               │
+                    ▼               ▼               ▼
+              ┌─────────┐     ┌─────────┐     ┌─────────┐
+              │ CodeQL  │     │  GHCR   │     │ Argo CD │
+              │ Trivy   │     │  Push   │     │  Sync   │
+              └─────────┘     └─────────┘     └─────────┘
+                                   │
+                                   ▼
+                             ┌─────────┐
+                             │ Bump    │
+                             │ Image   │
+                             │ PR      │
+                             └─────────┘
+```
+
+## Security Features
+
+- **CodeQL**: JavaScript security analysis
+- **Trivy FS**: Dependency vulnerability scanning
+- **Trivy Image**: Container image scanning
+- **Gitleaks**: Secret detection
+- **Dependabot**: Automated dependency updates
+
+## Best Practices Demonstrated
+
+1. **Immutable Images**: Tags with commit SHA
+2. **GitOps Source of Truth**: All changes via Git
+3. **Environment Parity**: Kustomize overlays
+4. **Self-Healing**: Argo CD auto-sync with prune
+5. **Security by Default**: Scans on every PR
+6. **Developer Self-Service**: Port actions for common tasks
+7. **Production Readiness**: Scorecards enforce standards
+
+## Local Development
+
+```bash
+# Run the demo app locally
+cd app && npm install && npm start
+# Visit http://localhost:3000 and /healthz
+
+# Run tests
+npm test
+```
+
+## Links
+
+- [Port.io Documentation](https://docs.getport.io/)
+- [Argo CD Documentation](https://argo-cd.readthedocs.io/)
+- [Kustomize Documentation](https://kustomize.io/)
+- [Local Setup Guide](docs/LOCAL_SETUP.md)
+
+## License
+
+MIT

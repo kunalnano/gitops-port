@@ -1,0 +1,84 @@
+name: Deploy Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      port_payload:
+        description: "Port action payload"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse Port Payload
+        id: parse
+        run: |
+          echo "Parsing Port payload..."
+          SERVICE=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.service // .payload.entity.identifier')
+          ENVIRONMENT=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.environment')
+          IMAGE_TAG=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.image_tag')
+          REPLICAS=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.replicas // 1')
+          RUN_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.context.runId')
+
+          echo "service=$SERVICE" >> $GITHUB_OUTPUT
+          echo "environment=$ENVIRONMENT" >> $GITHUB_OUTPUT
+          echo "image_tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
+          echo "replicas=$REPLICAS" >> $GITHUB_OUTPUT
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+
+          echo "Deploying $SERVICE to $ENVIRONMENT with image tag $IMAGE_TAG"
+
+      - name: Report In Progress to Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "IN_PROGRESS"
+          logMessage: "Starting deployment of ${{ steps.parse.outputs.service }} to ${{ steps.parse.outputs.environment }}..."
+
+      - name: Update Kubernetes Manifests
+        run: |
+          # In a real scenario, this would update the kustomize overlay
+          echo "Updating k8s manifests for ${{ steps.parse.outputs.service }}..."
+          echo "Environment: ${{ steps.parse.outputs.environment }}"
+          echo "Image Tag: ${{ steps.parse.outputs.image_tag }}"
+          echo "Replicas: ${{ steps.parse.outputs.replicas }}"
+
+          # Simulate manifest update
+          sleep 2
+
+      - name: Report Success to Port
+        if: success()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "SUCCESS"
+          logMessage: "Successfully deployed ${{ steps.parse.outputs.service }} to ${{ steps.parse.outputs.environment }} with tag ${{ steps.parse.outputs.image_tag }}"
+
+      - name: Report Failure to Port
+        if: failure()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "FAILURE"
+          logMessage: "Failed to deploy ${{ steps.parse.outputs.service }} to ${{ steps.parse.outputs.environment }}"

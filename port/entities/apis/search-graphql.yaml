@@ -1,0 +1,14 @@
+identifier: search-graphql
+title: Search GraphQL API
+blueprint: api
+properties:
+  name: Search GraphQL
+  version: v1
+  type: GraphQL
+  base_path: /graphql/search
+  documentation_url: https://docs.acme.io/api/search-graphql
+  authentication: jwt
+  rate_limit: 300
+  is_public: false
+relations:
+  service: search-service

@@ -1,0 +1,30 @@
+identifier: promote-to-prod
+title: Promote to Production
+icon: Rocket
+description: Promote a staging deployment to production
+trigger: DAY-2
+blueprint: deployment
+userInputs:
+  properties:
+    approval_ticket:
+      type: string
+      title: Approval Ticket
+      description: JIRA/ticket number for production deployment approval
+    skip_smoke_tests:
+      type: boolean
+      title: Skip Smoke Tests
+      description: Skip post-deployment smoke tests (not recommended)
+      default: false
+  required:
+    - approval_ticket
+requiredApproval: true
+approvalNotification:
+  type: email
+invocationMethod:
+  type: GITHUB
+  org: kunalnano
+  repo: gitops-port
+  workflow: promote-to-prod.yml
+  omitPayload: false
+  omitUserInputs: false
+  reportWorkflowStatus: true

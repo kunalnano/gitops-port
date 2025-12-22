@@ -1,0 +1,63 @@
+name: Rollback Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      port_payload:
+        description: "Port action payload"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse Port Payload
+        id: parse
+        run: |
+          DEPLOYMENT_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.entity.identifier')
+          TARGET_VERSION=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.target_version')
+          REASON=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.reason')
+          RUN_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.context.runId')
+
+          echo "deployment_id=$DEPLOYMENT_ID" >> $GITHUB_OUTPUT
+          echo "target_version=$TARGET_VERSION" >> $GITHUB_OUTPUT
+          echo "reason=$REASON" >> $GITHUB_OUTPUT
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+
+      - name: Report In Progress to Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "IN_PROGRESS"
+          logMessage: "Rolling back ${{ steps.parse.outputs.deployment_id }} to version ${{ steps.parse.outputs.target_version }}. Reason: ${{ steps.parse.outputs.reason }}"
+
+      - name: Perform Rollback
+        run: |
+          echo "Rolling back ${{ steps.parse.outputs.deployment_id }} to ${{ steps.parse.outputs.target_version }}"
+          echo "Reason: ${{ steps.parse.outputs.reason }}"
+          # In production, update manifest to previous version
+          sleep 3
+
+      - name: Report Success to Port
+        if: success()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "SUCCESS"
+          logMessage: "Successfully rolled back to version ${{ steps.parse.outputs.target_version }}"

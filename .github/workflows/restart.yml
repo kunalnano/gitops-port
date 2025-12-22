@@ -1,0 +1,54 @@
+name: Restart Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      port_payload:
+        description: "Port action payload"
+        required: true
+        type: string
+
+jobs:
+  restart:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Parse Port Payload
+        id: parse
+        run: |
+          DEPLOYMENT_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.entity.identifier')
+          REASON=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.reason')
+          RUN_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.context.runId')
+
+          echo "deployment_id=$DEPLOYMENT_ID" >> $GITHUB_OUTPUT
+          echo "reason=$REASON" >> $GITHUB_OUTPUT
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+
+      - name: Report In Progress to Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "IN_PROGRESS"
+          logMessage: "Restarting ${{ steps.parse.outputs.deployment_id }}. Reason: ${{ steps.parse.outputs.reason }}"
+
+      - name: Restart Pods
+        run: |
+          echo "Restarting deployment: ${{ steps.parse.outputs.deployment_id }}"
+          echo "Reason: ${{ steps.parse.outputs.reason }}"
+          # In production: kubectl rollout restart deployment/<name>
+          sleep 2
+
+      - name: Report Success to Port
+        if: success()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "SUCCESS"
+          logMessage: "Successfully restarted ${{ steps.parse.outputs.deployment_id }}"

@@ -1,0 +1,67 @@
+identifier: create-service
+title: Create New Service
+icon: Microservice
+description: Scaffold a new microservice from template
+trigger: CREATE
+blueprint: service
+userInputs:
+  properties:
+    name:
+      type: string
+      title: Service Name
+      description: Name for the new service (lowercase, no spaces)
+      pattern: "^[a-z][a-z0-9-]*$"
+    description:
+      type: string
+      title: Description
+      description: Brief description of the service
+    type:
+      type: string
+      title: Service Type
+      description: Type of service to create
+      enum:
+        - backend
+        - frontend
+        - worker
+        - cronjob
+      default: backend
+    language:
+      type: string
+      title: Language
+      description: Programming language for the service
+      enum:
+        - typescript
+        - go
+        - python
+        - java
+      default: typescript
+    owner_team:
+      type: string
+      title: Owner Team
+      blueprint: team
+      format: entity
+      description: Team that will own this service
+    tier:
+      type: string
+      title: Service Tier
+      description: Criticality tier of the service
+      enum:
+        - tier1-critical
+        - tier2-important
+        - tier3-standard
+        - tier4-experimental
+      default: tier3-standard
+  required:
+    - name
+    - description
+    - type
+    - language
+    - owner_team
+invocationMethod:
+  type: GITHUB
+  org: kunalnano
+  repo: gitops-port
+  workflow: scaffold-service.yml
+  omitPayload: false
+  omitUserInputs: false
+  reportWorkflowStatus: true

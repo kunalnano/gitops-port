@@ -1,0 +1,12 @@
+identifier: frontend-team
+title: Frontend Team
+blueprint: team
+properties:
+  name: Frontend Team
+  description: Web and mobile user interfaces
+  slack_channel: "#frontend-eng"
+  email: frontend@acme.io
+  oncall_schedule: https://pagerduty.com/schedules/frontend
+  manager: Alex Rivera
+  team_size: 10
+  cost_center: ENG-004

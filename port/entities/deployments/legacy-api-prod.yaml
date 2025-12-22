@@ -1,0 +1,19 @@
+identifier: legacy-api-prod
+title: Legacy API (Prod) - DEPRECATED
+blueprint: deployment
+properties:
+  version: v1.0.0-frozen
+  image_tag: v1.0.0-frozen
+  replicas: 2
+  status: running
+  last_deployed_at: "2024-06-01T12:00:00Z"
+  deployed_by: manual
+  commit_sha: legacy123
+  cpu_request: 200m
+  memory_request: 256Mi
+  cpu_limit: 500m
+  memory_limit: 512Mi
+  health_status: degraded
+relations:
+  service: legacy-api
+  environment: env-prod

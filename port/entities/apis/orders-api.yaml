@@ -1,0 +1,15 @@
+identifier: orders-api
+title: Orders API
+blueprint: api
+properties:
+  name: Orders API
+  version: v4
+  type: REST
+  base_path: /api/v4/orders
+  documentation_url: https://docs.acme.io/api/orders
+  openapi_spec: https://api.acme.io/openapi/orders.yaml
+  authentication: jwt
+  rate_limit: 500
+  is_public: false
+relations:
+  service: order-service

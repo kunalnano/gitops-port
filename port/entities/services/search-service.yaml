@@ -1,0 +1,25 @@
+identifier: search-service
+title: Search Service
+blueprint: service
+properties:
+  name: search-service
+  description: Product and content search powered by Elasticsearch
+  type: backend
+  language: java
+  framework: Spring Boot
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/search-service:v2.5.0
+  tier: tier2-important
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/search-service
+  runbook: https://wiki.acme.io/runbooks/search-service
+  documentation: https://docs.acme.io/search-service
+  slack_channel: "#search-service"
+  test_coverage: 70
+  security_score: 84
+  last_incident: "2024-11-05T15:45:00Z"
+  slo_target: 99.5
+relations:
+  owner_team: commerce-team
+  depends_on:
+    - inventory-service

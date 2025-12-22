@@ -1,0 +1,58 @@
+identifier: library
+title: Library
+icon: Package
+schema:
+  properties:
+    name:
+      type: string
+      title: Library Name
+    version:
+      type: string
+      title: Current Version
+    language:
+      type: string
+      title: Language
+      enum:
+        - javascript
+        - typescript
+        - python
+        - go
+        - java
+        - rust
+    package_manager:
+      type: string
+      title: Package Manager
+      enum:
+        - npm
+        - pip
+        - go_modules
+        - maven
+        - cargo
+    repository:
+      type: string
+      format: uri
+      title: Repository URL
+    package_url:
+      type: string
+      format: uri
+      title: Package Registry URL
+    description:
+      type: string
+      title: Description
+    is_internal:
+      type: boolean
+      title: Is Internal Library?
+    maintainer:
+      type: string
+      title: Maintainer
+    license:
+      type: string
+      title: License
+  required:
+    - name
+    - language
+relations:
+  owner_team:
+    title: Owner Team
+    target: team
+    required: false

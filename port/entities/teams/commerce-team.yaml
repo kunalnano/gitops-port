@@ -1,0 +1,12 @@
+identifier: commerce-team
+title: Commerce Team
+blueprint: team
+properties:
+  name: Commerce Team
+  description: E-commerce, orders, and inventory management
+  slack_channel: "#commerce-eng"
+  email: commerce@acme.io
+  oncall_schedule: https://pagerduty.com/schedules/commerce
+  manager: Mike Johnson
+  team_size: 12
+  cost_center: ENG-002

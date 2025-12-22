@@ -1,0 +1,50 @@
+identifier: api-maturity
+title: API Maturity
+blueprint: api
+rules:
+  - identifier: has-documentation
+    title: Has API Documentation
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: documentation_url
+          operator: isNotEmpty
+
+  - identifier: has-openapi-spec
+    title: Has OpenAPI Specification
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: openapi_spec
+          operator: isNotEmpty
+
+  - identifier: has-authentication
+    title: Has Authentication Configured
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: authentication
+          operator: "!="
+          value: none
+
+  - identifier: has-rate-limiting
+    title: Has Rate Limiting (>= 100 req/min)
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: rate_limit
+          operator: ">="
+          value: 100
+
+  - identifier: not-deprecated
+    title: API Not Deprecated
+    level: Gold
+    query:
+      combinator: and
+      conditions:
+        - property: deprecation_date
+          operator: isEmpty

@@ -1,0 +1,22 @@
+identifier: legacy-api
+title: Legacy API (Deprecated)
+blueprint: service
+properties:
+  name: legacy-api
+  description: Legacy REST API - scheduled for retirement Q2 2025
+  type: backend
+  language: java
+  framework: Spring MVC
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/legacy-api:v1.0.0-frozen
+  tier: tier4-experimental
+  lifecycle: deprecated
+  runbook: https://wiki.acme.io/runbooks/legacy-api
+  documentation: https://docs.acme.io/legacy-api
+  slack_channel: "#legacy-migration"
+  test_coverage: 35
+  security_score: 45
+  last_incident: "2024-12-19T22:00:00Z"
+  slo_target: 95.0
+relations:
+  owner_team: platform-team

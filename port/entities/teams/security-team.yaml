@@ -1,0 +1,12 @@
+identifier: security-team
+title: Security Team
+blueprint: team
+properties:
+  name: Security Team
+  description: Identity, authentication, and security infrastructure
+  slack_channel: "#security-eng"
+  email: security@acme.io
+  oncall_schedule: https://pagerduty.com/schedules/security
+  manager: Rachel Kim
+  team_size: 5
+  cost_center: ENG-006

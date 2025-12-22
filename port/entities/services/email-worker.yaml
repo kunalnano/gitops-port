@@ -1,0 +1,23 @@
+identifier: email-worker
+title: Email Worker
+blueprint: service
+properties:
+  name: email-worker
+  description: Async email processing and templating
+  type: worker
+  language: javascript
+  framework: Bull
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/email-worker:v1.8.2
+  tier: tier3-standard
+  lifecycle: production
+  runbook: https://wiki.acme.io/runbooks/email-worker
+  documentation: https://docs.acme.io/email-worker
+  slack_channel: "#notifications"
+  test_coverage: 58
+  security_score: 74
+  slo_target: 95.0
+relations:
+  owner_team: platform-team
+  depends_on:
+    - notification-service

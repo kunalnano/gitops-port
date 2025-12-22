@@ -1,0 +1,16 @@
+identifier: acme-logger
+title: ACME Logger
+blueprint: library
+properties:
+  name: "@acme/logger"
+  version: 2.1.0
+  language: typescript
+  package_manager: npm
+  repository: https://github.com/kunalnano/acme-logger
+  package_url: https://npm.pkg.github.com/@acme/logger
+  description: Structured logging library with OpenTelemetry support
+  is_internal: true
+  maintainer: platform-team
+  license: MIT
+relations:
+  owner_team: platform-team

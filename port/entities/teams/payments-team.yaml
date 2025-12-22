@@ -1,0 +1,12 @@
+identifier: payments-team
+title: Payments Team
+blueprint: team
+properties:
+  name: Payments Team
+  description: Payment processing, billing, and financial transactions
+  slack_channel: "#payments-eng"
+  email: payments@acme.io
+  oncall_schedule: https://pagerduty.com/schedules/payments
+  manager: Lisa Park
+  team_size: 6
+  cost_center: ENG-003

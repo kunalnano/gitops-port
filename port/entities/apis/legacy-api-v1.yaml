@@ -1,0 +1,15 @@
+identifier: legacy-api-v1
+title: Legacy API v1 (Deprecated)
+blueprint: api
+properties:
+  name: Legacy API
+  version: v1
+  type: REST
+  base_path: /api/v1
+  documentation_url: https://docs.acme.io/api/legacy
+  authentication: api_key
+  rate_limit: 100
+  is_public: true
+  deprecation_date: "2025-06-30"
+relations:
+  service: legacy-api

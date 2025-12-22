@@ -1,0 +1,19 @@
+identifier: user-service-dev
+title: User Service (Dev)
+blueprint: deployment
+properties:
+  version: v2.3.1
+  image_tag: v2.3.1
+  replicas: 1
+  status: running
+  last_deployed_at: "2024-12-21T10:30:00Z"
+  deployed_by: github-actions
+  commit_sha: abc123def
+  cpu_request: 100m
+  memory_request: 128Mi
+  cpu_limit: 500m
+  memory_limit: 512Mi
+  health_status: healthy
+relations:
+  service: user-service
+  environment: env-dev

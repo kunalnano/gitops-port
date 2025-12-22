@@ -1,0 +1,45 @@
+identifier: environment
+title: Environment
+icon: Environment
+schema:
+  properties:
+    name:
+      type: string
+      title: Environment Name
+    type:
+      type: string
+      title: Environment Type
+      enum:
+        - development
+        - staging
+        - production
+      enumColors:
+        development: bronze
+        staging: orange
+        production: green
+    cluster:
+      type: string
+      title: Kubernetes Cluster
+    namespace_pattern:
+      type: string
+      title: Namespace Pattern
+    cloud_provider:
+      type: string
+      title: Cloud Provider
+      enum:
+        - local
+        - aws
+        - gcp
+        - azure
+    region:
+      type: string
+      title: Region
+    is_production:
+      type: boolean
+      title: Is Production?
+    auto_deploy:
+      type: boolean
+      title: Auto Deploy Enabled
+  required:
+    - name
+    - type

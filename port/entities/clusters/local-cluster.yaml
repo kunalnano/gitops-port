@@ -1,0 +1,15 @@
+identifier: local-cluster
+title: Local Development Cluster
+blueprint: cluster
+properties:
+  name: local-cluster
+  provider: minikube
+  kubernetes_version: "1.28"
+  node_count: 1
+  region: local
+  status: running
+  cpu_capacity: "4 cores"
+  memory_capacity: "8Gi"
+  ingress_controller: nginx
+  argocd_installed: true
+  monitoring_enabled: false

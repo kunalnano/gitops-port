@@ -1,0 +1,58 @@
+identifier: team-maturity
+title: Team Maturity
+blueprint: team
+rules:
+  - identifier: has-slack-channel
+    title: Has Slack Channel
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: slack_channel
+          operator: isNotEmpty
+
+  - identifier: has-email
+    title: Has Team Email
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: email
+          operator: isNotEmpty
+
+  - identifier: has-oncall-schedule
+    title: Has On-Call Schedule
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: oncall_schedule
+          operator: isNotEmpty
+
+  - identifier: has-manager
+    title: Has Manager Assigned
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: manager
+          operator: isNotEmpty
+
+  - identifier: minimum-team-size
+    title: Team Size >= 3
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: team_size
+          operator: ">="
+          value: 3
+
+  - identifier: has-cost-center
+    title: Has Cost Center
+    level: Gold
+    query:
+      combinator: and
+      conditions:
+        - property: cost_center
+          operator: isNotEmpty

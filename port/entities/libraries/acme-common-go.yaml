@@ -1,0 +1,15 @@
+identifier: acme-common-go
+title: ACME Common Go
+blueprint: library
+properties:
+  name: github.com/acme/common-go
+  version: 1.5.0
+  language: go
+  package_manager: go_modules
+  repository: https://github.com/kunalnano/acme-common-go
+  description: Shared Go utilities, middleware, and helpers
+  is_internal: true
+  maintainer: platform-team
+  license: Apache-2.0
+relations:
+  owner_team: platform-team

@@ -1,0 +1,23 @@
+identifier: auth-service
+title: Auth Service
+blueprint: service
+properties:
+  name: auth-service
+  description: Authentication, authorization, and identity management
+  type: backend
+  language: go
+  framework: Gin
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/auth-service:v3.1.0
+  tier: tier1-critical
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/auth-service
+  runbook: https://wiki.acme.io/runbooks/auth-service
+  documentation: https://docs.acme.io/auth-service
+  slack_channel: "#auth-service"
+  test_coverage: 94
+  security_score: 98
+  last_incident: "2024-10-02T14:15:00Z"
+  slo_target: 99.99
+relations:
+  owner_team: security-team
