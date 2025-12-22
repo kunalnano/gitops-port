@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: demo-app
-          image: ghcr.io/OWNER/gitops-demo-app:latest # updated by CI PRs
+          image: ghcr.io/kunalnano/gitops-demo-app:latest # updated by CI PRs
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

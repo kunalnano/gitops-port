@@ -1,0 +1,19 @@
+identifier: order-service-prod
+title: Order Service (Prod)
+blueprint: deployment
+properties:
+  version: v4.1.2
+  image_tag: v4.1.2
+  replicas: 5
+  status: running
+  last_deployed_at: "2024-12-18T16:45:00Z"
+  deployed_by: github-actions
+  commit_sha: jkl789mno
+  cpu_request: "1"
+  memory_request: 1Gi
+  cpu_limit: "4"
+  memory_limit: 4Gi
+  health_status: degraded
+relations:
+  service: order-service
+  environment: env-prod

@@ -1,0 +1,16 @@
+identifier: acme-ml-utils
+title: ACME ML Utils
+blueprint: library
+properties:
+  name: acme-ml-utils
+  version: 0.9.2
+  language: python
+  package_manager: pip
+  repository: https://github.com/kunalnano/acme-ml-utils
+  package_url: https://pypi.org/project/acme-ml-utils
+  description: Machine learning utilities and model serving helpers
+  is_internal: true
+  maintainer: data-team
+  license: MIT
+relations:
+  owner_team: data-team

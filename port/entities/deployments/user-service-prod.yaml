@@ -1,0 +1,19 @@
+identifier: user-service-prod
+title: User Service (Prod)
+blueprint: deployment
+properties:
+  version: v2.3.0
+  image_tag: v2.3.0
+  replicas: 3
+  status: running
+  last_deployed_at: "2024-12-20T14:00:00Z"
+  deployed_by: github-actions
+  commit_sha: 789xyz456
+  cpu_request: 500m
+  memory_request: 512Mi
+  cpu_limit: "2"
+  memory_limit: 2Gi
+  health_status: healthy
+relations:
+  service: user-service
+  environment: env-prod

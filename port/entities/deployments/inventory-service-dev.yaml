@@ -1,0 +1,19 @@
+identifier: inventory-service-dev
+title: Inventory Service (Dev)
+blueprint: deployment
+properties:
+  version: v1.9.3-rc1
+  image_tag: v1.9.3-rc1
+  replicas: 1
+  status: running
+  last_deployed_at: "2024-12-21T11:00:00Z"
+  deployed_by: developer
+  commit_sha: vwx345yza
+  cpu_request: 100m
+  memory_request: 128Mi
+  cpu_limit: 500m
+  memory_limit: 512Mi
+  health_status: degraded
+relations:
+  service: inventory-service
+  environment: env-dev

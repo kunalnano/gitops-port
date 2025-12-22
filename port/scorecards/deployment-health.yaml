@@ -1,0 +1,55 @@
+identifier: deployment-health
+title: Deployment Health
+blueprint: deployment
+rules:
+  - identifier: is-running
+    title: Deployment is Running
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: status
+          operator: "="
+          value: running
+
+  - identifier: is-healthy
+    title: Health Status is Healthy
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: health_status
+          operator: "="
+          value: healthy
+
+  - identifier: has-multiple-replicas
+    title: Has Multiple Replicas (>= 2)
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: replicas
+          operator: ">="
+          value: 2
+
+  - identifier: has-resource-limits
+    title: Has Resource Limits Defined
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: cpu_limit
+          operator: isNotEmpty
+        - property: memory_limit
+          operator: isNotEmpty
+
+  - identifier: recently-deployed
+    title: Deployed in Last 30 Days
+    level: Gold
+    query:
+      combinator: and
+      conditions:
+        - property: last_deployed_at
+          operator: between
+          value:
+            preset: lastMonth

@@ -1,0 +1,57 @@
+identifier: api
+title: API
+icon: RestApi
+schema:
+  properties:
+    name:
+      type: string
+      title: API Name
+    version:
+      type: string
+      title: API Version
+    type:
+      type: string
+      title: API Type
+      enum:
+        - REST
+        - GraphQL
+        - gRPC
+        - WebSocket
+    base_path:
+      type: string
+      title: Base Path
+    documentation_url:
+      type: string
+      format: uri
+      title: Documentation URL
+    openapi_spec:
+      type: string
+      format: uri
+      title: OpenAPI Spec URL
+    authentication:
+      type: string
+      title: Authentication Method
+      enum:
+        - none
+        - api_key
+        - jwt
+        - oauth2
+        - basic
+    rate_limit:
+      type: number
+      title: Rate Limit (req/min)
+    is_public:
+      type: boolean
+      title: Is Public API?
+    deprecation_date:
+      type: string
+      format: date
+      title: Deprecation Date
+  required:
+    - name
+    - type
+relations:
+  service:
+    title: Provided By Service
+    target: service
+    required: true

@@ -1,0 +1,12 @@
+identifier: env-prod
+title: Production Environment
+blueprint: environment
+properties:
+  name: production
+  type: production
+  cluster: local-cluster
+  namespace_pattern: "{service}-prod"
+  cloud_provider: local
+  region: local
+  is_production: true
+  auto_deploy: false

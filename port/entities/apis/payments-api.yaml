@@ -1,0 +1,15 @@
+identifier: payments-api
+title: Payments API
+blueprint: api
+properties:
+  name: Payments API
+  version: v2
+  type: REST
+  base_path: /api/v2/payments
+  documentation_url: https://docs.acme.io/api/payments
+  openapi_spec: https://api.acme.io/openapi/payments.yaml
+  authentication: oauth2
+  rate_limit: 200
+  is_public: false
+relations:
+  service: payment-gateway

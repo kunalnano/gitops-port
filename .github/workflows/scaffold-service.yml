@@ -1,0 +1,179 @@
+name: Scaffold New Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      port_payload:
+        description: "Port action payload"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse Port Payload
+        id: parse
+        run: |
+          SERVICE_NAME=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.name')
+          DESCRIPTION=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.description')
+          SERVICE_TYPE=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.type')
+          LANGUAGE=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.language')
+          OWNER_TEAM=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.owner_team')
+          TIER=$(echo '${{ inputs.port_payload }}' | jq -r '.payload.properties.tier')
+          RUN_ID=$(echo '${{ inputs.port_payload }}' | jq -r '.context.runId')
+
+          echo "service_name=$SERVICE_NAME" >> $GITHUB_OUTPUT
+          echo "description=$DESCRIPTION" >> $GITHUB_OUTPUT
+          echo "service_type=$SERVICE_TYPE" >> $GITHUB_OUTPUT
+          echo "language=$LANGUAGE" >> $GITHUB_OUTPUT
+          echo "owner_team=$OWNER_TEAM" >> $GITHUB_OUTPUT
+          echo "tier=$TIER" >> $GITHUB_OUTPUT
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+
+      - name: Report In Progress to Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "IN_PROGRESS"
+          logMessage: "Scaffolding new ${{ steps.parse.outputs.language }} ${{ steps.parse.outputs.service_type }} service: ${{ steps.parse.outputs.service_name }}..."
+
+      - name: Create Service Directory Structure
+        run: |
+          SERVICE_DIR="services/${{ steps.parse.outputs.service_name }}"
+          mkdir -p $SERVICE_DIR/src
+          mkdir -p $SERVICE_DIR/test
+
+          # Create basic README
+          cat > $SERVICE_DIR/README.md << EOF
+          # ${{ steps.parse.outputs.service_name }}
+
+          ${{ steps.parse.outputs.description }}
+
+          ## Details
+          - **Type:** ${{ steps.parse.outputs.service_type }}
+          - **Language:** ${{ steps.parse.outputs.language }}
+          - **Owner:** ${{ steps.parse.outputs.owner_team }}
+          - **Tier:** ${{ steps.parse.outputs.tier }}
+
+          ## Getting Started
+
+          \`\`\`bash
+          # Install dependencies
+          npm install  # or pip install, go mod download, etc.
+
+          # Run locally
+          npm start
+          \`\`\`
+          EOF
+
+          echo "Created service structure at $SERVICE_DIR"
+
+      - name: Create Kubernetes Manifests
+        run: |
+          K8S_DIR="k8s/services/${{ steps.parse.outputs.service_name }}"
+          mkdir -p $K8S_DIR/base
+          mkdir -p $K8S_DIR/overlays/dev
+          mkdir -p $K8S_DIR/overlays/prod
+
+          # Create base deployment
+          cat > $K8S_DIR/base/deployment.yaml << EOF
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: ${{ steps.parse.outputs.service_name }}
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: ${{ steps.parse.outputs.service_name }}
+            template:
+              metadata:
+                labels:
+                  app: ${{ steps.parse.outputs.service_name }}
+              spec:
+                containers:
+                  - name: ${{ steps.parse.outputs.service_name }}
+                    image: ghcr.io/${{ github.repository_owner }}/${{ steps.parse.outputs.service_name }}:latest
+                    ports:
+                      - containerPort: 3000
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 128Mi
+                      limits:
+                        cpu: 500m
+                        memory: 512Mi
+          EOF
+
+          echo "Created Kubernetes manifests"
+
+      - name: Create Port Entity
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: ${{ steps.parse.outputs.service_name }}
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "${{ steps.parse.outputs.owner_team }}"
+            }
+          properties: |
+            {
+              "name": "${{ steps.parse.outputs.service_name }}",
+              "description": "${{ steps.parse.outputs.description }}",
+              "type": "${{ steps.parse.outputs.service_type }}",
+              "language": "${{ steps.parse.outputs.language }}",
+              "repository": "https://github.com/${{ github.repository }}",
+              "tier": "${{ steps.parse.outputs.tier }}",
+              "lifecycle": "development",
+              "test_coverage": 0,
+              "security_score": 0
+            }
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v5
+        with:
+          commit-message: "feat: scaffold new service ${{ steps.parse.outputs.service_name }}"
+          title: "feat: New service - ${{ steps.parse.outputs.service_name }}"
+          body: |
+            ## New Service Scaffolded
+
+            This PR creates the initial structure for **${{ steps.parse.outputs.service_name }}**.
+
+            ### Details
+            - **Description:** ${{ steps.parse.outputs.description }}
+            - **Type:** ${{ steps.parse.outputs.service_type }}
+            - **Language:** ${{ steps.parse.outputs.language }}
+            - **Owner Team:** ${{ steps.parse.outputs.owner_team }}
+            - **Tier:** ${{ steps.parse.outputs.tier }}
+
+            ### Created by Port Self-Service Action
+          branch: feat/new-service-${{ steps.parse.outputs.service_name }}
+          delete-branch: true
+
+      - name: Report Success to Port
+        if: success()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ steps.parse.outputs.run_id }}
+          status: "SUCCESS"
+          logMessage: "Successfully scaffolded service ${{ steps.parse.outputs.service_name }}. A PR has been created."

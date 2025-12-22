@@ -1,0 +1,12 @@
+identifier: env-dev
+title: Development Environment
+blueprint: environment
+properties:
+  name: development
+  type: development
+  cluster: local-cluster
+  namespace_pattern: "{service}-dev"
+  cloud_provider: local
+  region: local
+  is_production: false
+  auto_deploy: true

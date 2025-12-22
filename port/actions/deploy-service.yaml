@@ -1,0 +1,44 @@
+identifier: deploy-service
+title: Deploy Service
+icon: Deployment
+description: Deploy a service to a specific environment
+trigger: CREATE
+blueprint: deployment
+userInputs:
+  properties:
+    service:
+      type: string
+      title: Service
+      blueprint: service
+      format: entity
+      description: Select the service to deploy
+    environment:
+      type: string
+      title: Environment
+      blueprint: environment
+      format: entity
+      description: Select the target environment
+    image_tag:
+      type: string
+      title: Image Tag
+      description: The image tag to deploy (e.g., v1.2.3 or latest)
+      default: latest
+    replicas:
+      type: number
+      title: Replicas
+      description: Number of replicas to deploy
+      default: 1
+      minimum: 1
+      maximum: 10
+  required:
+    - service
+    - environment
+    - image_tag
+invocationMethod:
+  type: GITHUB
+  org: kunalnano
+  repo: gitops-port
+  workflow: deploy.yml
+  omitPayload: false
+  omitUserInputs: false
+  reportWorkflowStatus: true

@@ -1,0 +1,15 @@
+identifier: user-api
+title: User API
+blueprint: api
+properties:
+  name: User API
+  version: v2
+  type: REST
+  base_path: /api/v2/users
+  documentation_url: https://docs.acme.io/api/users
+  openapi_spec: https://api.acme.io/openapi/users.yaml
+  authentication: jwt
+  rate_limit: 1000
+  is_public: false
+relations:
+  service: user-service

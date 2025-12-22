@@ -1,0 +1,12 @@
+identifier: data-team
+title: Data Team
+blueprint: team
+properties:
+  name: Data Team
+  description: Analytics, data pipelines, and machine learning
+  slack_channel: "#data-eng"
+  email: data@acme.io
+  oncall_schedule: https://pagerduty.com/schedules/data
+  manager: James Wu
+  team_size: 7
+  cost_center: ENG-005

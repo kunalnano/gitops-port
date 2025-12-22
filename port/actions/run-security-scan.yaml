@@ -1,0 +1,32 @@
+identifier: run-security-scan
+title: Run Security Scan
+icon: Lock
+description: Trigger a security scan on the service
+trigger: DAY-2
+blueprint: service
+userInputs:
+  properties:
+    scan_type:
+      type: string
+      title: Scan Type
+      description: Type of security scan to run
+      enum:
+        - full
+        - quick
+        - dependencies-only
+      default: quick
+    notify_slack:
+      type: boolean
+      title: Notify Slack
+      description: Send results to the service's Slack channel
+      default: true
+  required:
+    - scan_type
+invocationMethod:
+  type: GITHUB
+  org: kunalnano
+  repo: gitops-port
+  workflow: security-scan.yml
+  omitPayload: false
+  omitUserInputs: false
+  reportWorkflowStatus: true

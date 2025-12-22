@@ -1,0 +1,25 @@
+identifier: user-service
+title: User Service
+blueprint: service
+properties:
+  name: user-service
+  description: User management, profiles, and preferences
+  type: backend
+  language: typescript
+  framework: NestJS
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/user-service:v2.3.1
+  tier: tier1-critical
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/user-service
+  runbook: https://wiki.acme.io/runbooks/user-service
+  documentation: https://docs.acme.io/user-service
+  slack_channel: "#user-service"
+  test_coverage: 87
+  security_score: 92
+  last_incident: "2024-11-15T08:30:00Z"
+  slo_target: 99.9
+relations:
+  owner_team: platform-team
+  depends_on:
+    - auth-service

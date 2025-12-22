@@ -1,0 +1,25 @@
+identifier: admin-portal
+title: Admin Portal
+blueprint: service
+properties:
+  name: admin-portal
+  description: Internal admin dashboard for operations
+  type: frontend
+  language: typescript
+  framework: React
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/admin-portal:v2.4.1
+  tier: tier3-standard
+  lifecycle: production
+  runbook: https://wiki.acme.io/runbooks/admin-portal
+  documentation: https://docs.acme.io/admin-portal
+  slack_channel: "#admin-portal"
+  test_coverage: 55
+  security_score: 90
+  slo_target: 99.0
+relations:
+  owner_team: frontend-team
+  depends_on:
+    - user-service
+    - order-service
+    - auth-service

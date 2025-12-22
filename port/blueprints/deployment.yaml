@@ -1,0 +1,75 @@
+identifier: deployment
+title: Deployment
+icon: Deployment
+schema:
+  properties:
+    version:
+      type: string
+      title: Deployed Version
+    image_tag:
+      type: string
+      title: Image Tag
+    replicas:
+      type: number
+      title: Replicas
+      minimum: 0
+    status:
+      type: string
+      title: Deployment Status
+      enum:
+        - pending
+        - running
+        - failed
+        - rolled_back
+      enumColors:
+        pending: orange
+        running: green
+        failed: red
+        rolled_back: purple
+    last_deployed_at:
+      type: string
+      format: date-time
+      title: Last Deployed At
+    deployed_by:
+      type: string
+      title: Deployed By
+    commit_sha:
+      type: string
+      title: Commit SHA
+    cpu_request:
+      type: string
+      title: CPU Request
+    memory_request:
+      type: string
+      title: Memory Request
+    cpu_limit:
+      type: string
+      title: CPU Limit
+    memory_limit:
+      type: string
+      title: Memory Limit
+    health_status:
+      type: string
+      title: Health Status
+      enum:
+        - healthy
+        - degraded
+        - unhealthy
+        - unknown
+      enumColors:
+        healthy: green
+        degraded: orange
+        unhealthy: red
+        unknown: bronze
+  required:
+    - version
+    - status
+relations:
+  service:
+    title: Service
+    target: service
+    required: true
+  environment:
+    title: Environment
+    target: environment
+    required: true

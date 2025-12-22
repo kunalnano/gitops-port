@@ -1,0 +1,25 @@
+identifier: payment-gateway
+title: Payment Gateway
+blueprint: service
+properties:
+  name: payment-gateway
+  description: Payment processing and transaction management
+  type: backend
+  language: go
+  framework: Gin
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/payment-gateway:v2.8.3
+  tier: tier1-critical
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/payment-gateway
+  runbook: https://wiki.acme.io/runbooks/payment-gateway
+  documentation: https://docs.acme.io/payment-gateway
+  slack_channel: "#payments-critical"
+  test_coverage: 96
+  security_score: 99
+  last_incident: "2024-09-10T11:20:00Z"
+  slo_target: 99.99
+relations:
+  owner_team: payments-team
+  depends_on:
+    - auth-service

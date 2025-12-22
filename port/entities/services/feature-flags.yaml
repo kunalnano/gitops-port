@@ -1,0 +1,22 @@
+identifier: feature-flags
+title: Feature Flags Service
+blueprint: service
+properties:
+  name: feature-flags
+  description: Feature flag management and A/B testing
+  type: backend
+  language: go
+  framework: Chi
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/feature-flags:v1.2.0
+  tier: tier2-important
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/feature-flags
+  runbook: https://wiki.acme.io/runbooks/feature-flags
+  documentation: https://docs.acme.io/feature-flags
+  slack_channel: "#feature-flags"
+  test_coverage: 88
+  security_score: 91
+  slo_target: 99.9
+relations:
+  owner_team: platform-team

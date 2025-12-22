@@ -1,0 +1,19 @@
+identifier: payment-gateway-prod
+title: Payment Gateway (Prod)
+blueprint: deployment
+properties:
+  version: v2.8.3
+  image_tag: v2.8.3
+  replicas: 4
+  status: running
+  last_deployed_at: "2024-12-15T11:00:00Z"
+  deployed_by: github-actions
+  commit_sha: pqr012stu
+  cpu_request: "1"
+  memory_request: 1Gi
+  cpu_limit: "4"
+  memory_limit: 4Gi
+  health_status: healthy
+relations:
+  service: payment-gateway
+  environment: env-prod

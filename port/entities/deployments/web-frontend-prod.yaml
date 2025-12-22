@@ -1,0 +1,19 @@
+identifier: web-frontend-prod
+title: Web Frontend (Prod)
+blueprint: deployment
+properties:
+  version: v5.1.0
+  image_tag: v5.1.0
+  replicas: 6
+  status: running
+  last_deployed_at: "2024-12-19T08:30:00Z"
+  deployed_by: github-actions
+  commit_sha: bcd678efg
+  cpu_request: 500m
+  memory_request: 512Mi
+  cpu_limit: "2"
+  memory_limit: 2Gi
+  health_status: healthy
+relations:
+  service: web-frontend
+  environment: env-prod

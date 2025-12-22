@@ -1,0 +1,26 @@
+identifier: analytics-engine
+title: Analytics Engine
+blueprint: service
+properties:
+  name: analytics-engine
+  description: Real-time analytics and business intelligence
+  type: backend
+  language: python
+  framework: Flask
+  repository: https://github.com/kunalnano/gitops-port
+  image: ghcr.io/kunalnano/analytics-engine:v3.0.1
+  tier: tier2-important
+  lifecycle: production
+  pagerduty_service: https://pagerduty.com/services/analytics-engine
+  runbook: https://wiki.acme.io/runbooks/analytics-engine
+  documentation: https://docs.acme.io/analytics-engine
+  slack_channel: "#analytics"
+  test_coverage: 75
+  security_score: 80
+  last_incident: "2024-10-20T08:00:00Z"
+  slo_target: 99.0
+relations:
+  owner_team: data-team
+  depends_on:
+    - user-service
+    - order-service

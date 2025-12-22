@@ -1,0 +1,28 @@
+identifier: restart-service
+title: Restart Service
+icon: Sync
+description: Restart all pods for a deployment
+trigger: DAY-2
+blueprint: deployment
+userInputs:
+  properties:
+    reason:
+      type: string
+      title: Restart Reason
+      description: Reason for restarting the service
+      enum:
+        - memory-leak
+        - stuck-processes
+        - config-refresh
+        - routine-maintenance
+        - other
+  required:
+    - reason
+invocationMethod:
+  type: GITHUB
+  org: kunalnano
+  repo: gitops-port
+  workflow: restart.yml
+  omitPayload: false
+  omitUserInputs: false
+  reportWorkflowStatus: true

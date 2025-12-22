@@ -5,28 +5,121 @@ schema:
   properties:
     name:
       type: string
-    owner:
+      title: Service Name
+    description:
       type: string
+      title: Description
+    type:
+      type: string
+      title: Service Type
+      enum:
+        - backend
+        - frontend
+        - worker
+        - cronjob
+        - database
+      enumColors:
+        backend: blue
+        frontend: green
+        worker: orange
+        cronjob: purple
+        database: bronze
+    language:
+      type: string
+      title: Language
+      enum:
+        - javascript
+        - typescript
+        - python
+        - go
+        - java
+        - rust
+    framework:
+      type: string
+      title: Framework
     repository:
       type: string
       format: uri
+      title: Repository URL
     image:
       type: string
-    environment:
+      title: Container Image
+    tier:
       type: string
-      enum: [dev, prod]
-    version:
+      title: Service Tier
+      enum:
+        - tier1-critical
+        - tier2-important
+        - tier3-standard
+        - tier4-experimental
+      enumColors:
+        tier1-critical: red
+        tier2-important: orange
+        tier3-standard: blue
+        tier4-experimental: bronze
+    lifecycle:
       type: string
-    url:
+      title: Lifecycle Stage
+      enum:
+        - planning
+        - development
+        - production
+        - deprecated
+        - retired
+      enumColors:
+        planning: bronze
+        development: blue
+        production: green
+        deprecated: orange
+        retired: red
+    pagerduty_service:
       type: string
       format: uri
-    health:
+      title: PagerDuty Service
+    runbook:
       type: string
-      enum: [unknown, healthy, degraded]
-    securityScore:
+      format: uri
+      title: Runbook URL
+    documentation:
+      type: string
+      format: uri
+      title: Documentation URL
+    slack_channel:
+      type: string
+      title: Slack Channel
+    test_coverage:
       type: number
+      title: Test Coverage (%)
+      minimum: 0
+      maximum: 100
+    security_score:
+      type: number
+      title: Security Score
+      minimum: 0
+      maximum: 100
+    last_incident:
+      type: string
+      format: date-time
+      title: Last Incident
+    slo_target:
+      type: number
+      title: SLO Target (%)
       minimum: 0
       maximum: 100
   required:
     - name
-
+relations:
+  owner_team:
+    title: Owner Team
+    target: team
+    required: true
+  depends_on:
+    title: Depends On
+    target: service
+    required: false
+    many: true
+  uses_libraries:
+    title: Uses Libraries
+    target: library
+    required: false
+    many: true

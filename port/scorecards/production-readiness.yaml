@@ -1,0 +1,111 @@
+identifier: production-readiness
+title: Production Readiness
+blueprint: service
+rules:
+  - identifier: has-documentation
+    title: Has Documentation
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: documentation
+          operator: isNotEmpty
+
+  - identifier: has-runbook
+    title: Has Runbook
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: runbook
+          operator: isNotEmpty
+
+  - identifier: has-owner-team
+    title: Has Owner Team
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - relation: owner_team
+          operator: isNotEmpty
+
+  - identifier: test-coverage-minimum
+    title: Test Coverage >= 60%
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: test_coverage
+          operator: ">="
+          value: 60
+
+  - identifier: test-coverage-good
+    title: Test Coverage >= 80%
+    level: Gold
+    query:
+      combinator: and
+      conditions:
+        - property: test_coverage
+          operator: ">="
+          value: 80
+
+  - identifier: security-score-minimum
+    title: Security Score >= 70
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: security_score
+          operator: ">="
+          value: 70
+
+  - identifier: security-score-excellent
+    title: Security Score >= 90
+    level: Gold
+    query:
+      combinator: and
+      conditions:
+        - property: security_score
+          operator: ">="
+          value: 90
+
+  - identifier: has-pagerduty
+    title: Has PagerDuty Integration
+    level: Silver
+    query:
+      combinator: and
+      conditions:
+        - property: pagerduty_service
+          operator: isNotEmpty
+
+  - identifier: has-slack-channel
+    title: Has Slack Channel
+    level: Bronze
+    query:
+      combinator: and
+      conditions:
+        - property: slack_channel
+          operator: isNotEmpty
+
+  - identifier: is-tier1-or-tier2
+    title: Service Tier Defined (Tier 1 or 2)
+    level: Silver
+    query:
+      combinator: or
+      conditions:
+        - property: tier
+          operator: "="
+          value: tier1-critical
+        - property: tier
+          operator: "="
+          value: tier2-important
+
+  - identifier: has-slo-target
+    title: Has SLO Target Defined
+    level: Gold
+    query:
+      combinator: and
+      conditions:
+        - property: slo_target
+          operator: ">="
+          value: 95

@@ -2,61 +2,470 @@ name: Port Sync
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - 'port/**'
-      - 'k8s/**'
+      - "port/**"
+      - "k8s/**"
+  workflow_dispatch:
+    inputs:
+      sync_all:
+        description: "Sync all entities (not just changed ones)"
+        required: false
+        default: "true"
+        type: boolean
 
 permissions:
   contents: read
 
+env:
+  PORT_CLIENT_ID: ${{ secrets.PORT_CLIENT_ID }}
+  PORT_CLIENT_SECRET: ${{ secrets.PORT_CLIENT_SECRET }}
+  PORT_BASE_URL: ${{ secrets.PORT_BASE_URL || 'https://api.getport.io' }}
+
 jobs:
-  port-sync:
+  sync-blueprints:
+    name: Sync Blueprints
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Upsert Dev service entity in Port
+      - name: Log Port sync start
+        run: echo "Syncing Port blueprints..."
+
+  sync-teams:
+    name: Sync Teams
+    runs-on: ubuntu-latest
+    needs: sync-blueprints
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync Platform Team
         uses: port-labs/port-github-action@v1
         with:
-          clientId: ${{ secrets.PORT_CLIENT_ID }}
-          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
-          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
           operation: UPSERT
-          identifier: demo-app-dev
-          blueprint: service
+          identifier: platform-team
+          blueprint: team
           properties: |
             {
-              "name": "demo-app",
-              "owner": "platform-team",
-              "repository": "https://github.com/${{ github.repository }}",
-              "image": "ghcr.io/${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}/gitops-demo-app:${{ github.sha }}",
-              "environment": "dev",
-              "version": "${{ github.sha }}",
-              "url": "https://demo-dev.example.com/",
-              "health": "unknown",
-              "securityScore": 0
+              "name": "Platform Team",
+              "description": "Core platform infrastructure and developer experience",
+              "slack_channel": "#platform-eng",
+              "email": "platform@acme.io",
+              "oncall_schedule": "https://pagerduty.com/schedules/platform",
+              "manager": "Sarah Chen",
+              "team_size": 8,
+              "cost_center": "ENG-001"
             }
 
-      - name: Upsert Prod service entity in Port
+      - name: Sync Commerce Team
         uses: port-labs/port-github-action@v1
         with:
-          clientId: ${{ secrets.PORT_CLIENT_ID }}
-          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
-          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
           operation: UPSERT
-          identifier: demo-app-prod
-          blueprint: service
+          identifier: commerce-team
+          blueprint: team
           properties: |
             {
-              "name": "demo-app",
-              "owner": "platform-team",
-              "repository": "https://github.com/${{ github.repository }}",
-              "image": "ghcr.io/${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}/gitops-demo-app:${{ github.sha }}",
-              "environment": "prod",
-              "version": "${{ github.sha }}",
-              "url": "https://demo.example.com/",
-              "health": "unknown",
-              "securityScore": 0
+              "name": "Commerce Team",
+              "description": "E-commerce, orders, and inventory management",
+              "slack_channel": "#commerce-eng",
+              "email": "commerce@acme.io",
+              "oncall_schedule": "https://pagerduty.com/schedules/commerce",
+              "manager": "Mike Johnson",
+              "team_size": 12,
+              "cost_center": "ENG-002"
             }
+
+      - name: Sync Payments Team
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: payments-team
+          blueprint: team
+          properties: |
+            {
+              "name": "Payments Team",
+              "description": "Payment processing, billing, and financial transactions",
+              "slack_channel": "#payments-eng",
+              "email": "payments@acme.io",
+              "oncall_schedule": "https://pagerduty.com/schedules/payments",
+              "manager": "Lisa Park",
+              "team_size": 6,
+              "cost_center": "ENG-003"
+            }
+
+      - name: Sync Frontend Team
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: frontend-team
+          blueprint: team
+          properties: |
+            {
+              "name": "Frontend Team",
+              "description": "Web and mobile user interfaces",
+              "slack_channel": "#frontend-eng",
+              "email": "frontend@acme.io",
+              "oncall_schedule": "https://pagerduty.com/schedules/frontend",
+              "manager": "Alex Rivera",
+              "team_size": 10,
+              "cost_center": "ENG-004"
+            }
+
+      - name: Sync Data Team
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: data-team
+          blueprint: team
+          properties: |
+            {
+              "name": "Data Team",
+              "description": "Analytics, data pipelines, and machine learning",
+              "slack_channel": "#data-eng",
+              "email": "data@acme.io",
+              "oncall_schedule": "https://pagerduty.com/schedules/data",
+              "manager": "James Wu",
+              "team_size": 7,
+              "cost_center": "ENG-005"
+            }
+
+      - name: Sync Security Team
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: security-team
+          blueprint: team
+          properties: |
+            {
+              "name": "Security Team",
+              "description": "Identity, authentication, and security infrastructure",
+              "slack_channel": "#security-eng",
+              "email": "security@acme.io",
+              "oncall_schedule": "https://pagerduty.com/schedules/security",
+              "manager": "Rachel Kim",
+              "team_size": 5,
+              "cost_center": "ENG-006"
+            }
+
+  sync-environments:
+    name: Sync Environments
+    runs-on: ubuntu-latest
+    needs: sync-blueprints
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync Dev Environment
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: env-dev
+          blueprint: environment
+          properties: |
+            {
+              "name": "development",
+              "type": "development",
+              "cluster": "local-cluster",
+              "namespace_pattern": "{service}-dev",
+              "cloud_provider": "local",
+              "region": "local",
+              "is_production": false,
+              "auto_deploy": true
+            }
+
+      - name: Sync Staging Environment
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: env-staging
+          blueprint: environment
+          properties: |
+            {
+              "name": "staging",
+              "type": "staging",
+              "cluster": "local-cluster",
+              "namespace_pattern": "{service}-staging",
+              "cloud_provider": "local",
+              "region": "local",
+              "is_production": false,
+              "auto_deploy": true
+            }
+
+      - name: Sync Prod Environment
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: env-prod
+          blueprint: environment
+          properties: |
+            {
+              "name": "production",
+              "type": "production",
+              "cluster": "local-cluster",
+              "namespace_pattern": "{service}-prod",
+              "cloud_provider": "local",
+              "region": "local",
+              "is_production": true,
+              "auto_deploy": false
+            }
+
+  sync-services:
+    name: Sync Services
+    runs-on: ubuntu-latest
+    needs: [sync-teams, sync-environments]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync User Service
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: user-service
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "platform-team",
+              "depends_on": ["auth-service"]
+            }
+          properties: |
+            {
+              "name": "user-service",
+              "description": "User management, profiles, and preferences",
+              "type": "backend",
+              "language": "typescript",
+              "framework": "NestJS",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/user-service:v2.3.1",
+              "tier": "tier1-critical",
+              "lifecycle": "production",
+              "slack_channel": "#user-service",
+              "test_coverage": 87,
+              "security_score": 92,
+              "slo_target": 99.9
+            }
+
+      - name: Sync Auth Service
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: auth-service
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "security-team"
+            }
+          properties: |
+            {
+              "name": "auth-service",
+              "description": "Authentication, authorization, and identity management",
+              "type": "backend",
+              "language": "go",
+              "framework": "Gin",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/auth-service:v3.1.0",
+              "tier": "tier1-critical",
+              "lifecycle": "production",
+              "slack_channel": "#auth-service",
+              "test_coverage": 94,
+              "security_score": 98,
+              "slo_target": 99.99
+            }
+
+      - name: Sync Order Service
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: order-service
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "commerce-team",
+              "depends_on": ["user-service", "inventory-service", "payment-gateway"]
+            }
+          properties: |
+            {
+              "name": "order-service",
+              "description": "Order processing, fulfillment, and tracking",
+              "type": "backend",
+              "language": "java",
+              "framework": "Spring Boot",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/order-service:v4.2.0",
+              "tier": "tier1-critical",
+              "lifecycle": "production",
+              "slack_channel": "#order-service",
+              "test_coverage": 78,
+              "security_score": 85,
+              "slo_target": 99.9
+            }
+
+      - name: Sync Payment Gateway
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: payment-gateway
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "payments-team",
+              "depends_on": ["auth-service"]
+            }
+          properties: |
+            {
+              "name": "payment-gateway",
+              "description": "Payment processing and transaction management",
+              "type": "backend",
+              "language": "go",
+              "framework": "Gin",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/payment-gateway:v2.8.3",
+              "tier": "tier1-critical",
+              "lifecycle": "production",
+              "slack_channel": "#payments-critical",
+              "test_coverage": 96,
+              "security_score": 99,
+              "slo_target": 99.99
+            }
+
+      - name: Sync Inventory Service
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: inventory-service
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "commerce-team"
+            }
+          properties: |
+            {
+              "name": "inventory-service",
+              "description": "Product inventory and stock management",
+              "type": "backend",
+              "language": "python",
+              "framework": "FastAPI",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/inventory-service:v1.9.2",
+              "tier": "tier2-important",
+              "lifecycle": "production",
+              "slack_channel": "#inventory-service",
+              "test_coverage": 72,
+              "security_score": 78,
+              "slo_target": 99.5
+            }
+
+      - name: Sync Web Frontend
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: web-frontend
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "frontend-team",
+              "depends_on": ["user-service", "order-service", "auth-service"]
+            }
+          properties: |
+            {
+              "name": "web-frontend",
+              "description": "Main customer-facing web application",
+              "type": "frontend",
+              "language": "typescript",
+              "framework": "Next.js",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/web-frontend:v5.1.0",
+              "tier": "tier1-critical",
+              "lifecycle": "production",
+              "slack_channel": "#web-frontend",
+              "test_coverage": 82,
+              "security_score": 88,
+              "slo_target": 99.9
+            }
+
+      - name: Sync Legacy API
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ env.PORT_CLIENT_ID }}
+          clientSecret: ${{ env.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ env.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: legacy-api
+          blueprint: service
+          relations: |
+            {
+              "owner_team": "platform-team"
+            }
+          properties: |
+            {
+              "name": "legacy-api",
+              "description": "Legacy REST API - scheduled for retirement Q2 2025",
+              "type": "backend",
+              "language": "java",
+              "framework": "Spring MVC",
+              "repository": "https://github.com/${{ github.repository }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/legacy-api:v1.0.0-frozen",
+              "tier": "tier4-experimental",
+              "lifecycle": "deprecated",
+              "slack_channel": "#legacy-migration",
+              "test_coverage": 35,
+              "security_score": 45,
+              "slo_target": 95.0
+            }
+
+  sync-complete:
+    name: Sync Complete
+    runs-on: ubuntu-latest
+    needs: [sync-services]
+    steps:
+      - name: Log completion
+        run: |
+          echo "Port sync completed successfully!"
+          echo "Synced: Teams, Environments, Services"

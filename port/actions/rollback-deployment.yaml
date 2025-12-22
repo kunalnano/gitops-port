@@ -1,0 +1,27 @@
+identifier: rollback-deployment
+title: Rollback Deployment
+icon: Undo
+description: Rollback a deployment to a previous version
+trigger: DAY-2
+blueprint: deployment
+userInputs:
+  properties:
+    target_version:
+      type: string
+      title: Target Version
+      description: The version to rollback to
+    reason:
+      type: string
+      title: Rollback Reason
+      description: Reason for the rollback (for audit trail)
+  required:
+    - target_version
+    - reason
+invocationMethod:
+  type: GITHUB
+  org: kunalnano
+  repo: gitops-port
+  workflow: rollback.yml
+  omitPayload: false
+  omitUserInputs: false
+  reportWorkflowStatus: true
