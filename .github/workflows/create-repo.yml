@@ -1,0 +1,142 @@
+name: Create GitHub Repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_name:
+        description: 'Repository name'
+        required: true
+        type: string
+      description:
+        description: 'Repository description'
+        required: false
+        type: string
+      visibility:
+        description: 'Repository visibility'
+        required: true
+        type: string
+        default: 'private'
+      initialize_readme:
+        description: 'Initialize with README'
+        required: false
+        type: boolean
+        default: true
+      gitignore_template:
+        description: 'Gitignore template'
+        required: false
+        type: string
+        default: 'None'
+      enable_branch_protection:
+        description: 'Enable branch protection'
+        required: false
+        type: boolean
+        default: true
+      port_run_id:
+        description: 'Port action run ID'
+        required: true
+        type: string
+
+jobs:
+  create-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log starting
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          logMessage: "🚀 Creating repository '${{ inputs.repo_name }}'..."
+
+      - name: Create repository
+        id: create_repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Build the API payload
+          PAYLOAD=$(jq -n \
+            --arg name "${{ inputs.repo_name }}" \
+            --arg desc "${{ inputs.description }}" \
+            --argjson private "$([[ "${{ inputs.visibility }}" == "private" ]] && echo true || echo false)" \
+            --argjson auto_init "${{ inputs.initialize_readme }}" \
+            '{
+              name: $name,
+              description: $desc,
+              private: $private,
+              auto_init: $auto_init,
+              default_branch: "main"
+            }')
+          
+          # Add gitignore if specified
+          if [[ "${{ inputs.gitignore_template }}" != "None" && "${{ inputs.gitignore_template }}" != "" ]]; then
+            PAYLOAD=$(echo "$PAYLOAD" | jq --arg gi "${{ inputs.gitignore_template }}" '. + {gitignore_template: $gi}')
+          fi
+          
+          echo "Creating repo with payload:"
+          echo "$PAYLOAD" | jq .
+          
+          # Create the repository
+          RESPONSE=$(curl -s -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/user/repos \
+            -d "$PAYLOAD")
+          
+          # Check for errors
+          if echo "$RESPONSE" | jq -e '.errors' > /dev/null 2>&1; then
+            echo "Error creating repository:"
+            echo "$RESPONSE" | jq .
+            exit 1
+          fi
+          
+          REPO_URL=$(echo "$RESPONSE" | jq -r '.html_url')
+          echo "repo_url=$REPO_URL" >> $GITHUB_OUTPUT
+          echo "Repository created: $REPO_URL"
+
+      - name: Enable branch protection
+        if: inputs.enable_branch_protection == true || inputs.enable_branch_protection == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 3  # Wait for repo initialization
+          
+          curl -s -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/kunalnano/${{ inputs.repo_name }}/branches/main/protection" \
+            -d '{
+              "required_status_checks": null,
+              "enforce_admins": false,
+              "required_pull_request_reviews": {
+                "required_approving_review_count": 1,
+                "dismiss_stale_reviews": true
+              },
+              "restrictions": null
+            }' || echo "Branch protection may require main branch to exist first"
+
+      - name: Log success
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          status: SUCCESS
+          summary: "Repository created successfully"
+          logMessage: "✅ Repository created: ${{ steps.create_repo.outputs.repo_url }}"
+          link: '["${{ steps.create_repo.outputs.repo_url }}"]'
+
+      - name: Log failure
+        if: failure()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          status: FAILURE
+          summary: "Failed to create repository"
+          logMessage: "❌ Repository creation failed. Check workflow logs."
