@@ -98,7 +98,7 @@ jobs:
       - name: Enable branch protection
         if: inputs.enable_branch_protection == true || inputs.enable_branch_protection == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           sleep 3  # Wait for repo initialization
           
