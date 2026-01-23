@@ -52,7 +52,7 @@ jobs:
       - name: Create repository
         id: create_repo
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           # Build the API payload
           PAYLOAD=$(jq -n \
