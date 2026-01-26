@@ -60,7 +60,7 @@ jobs:
           rm -f "$FILE.bak"
 
       - name: Create PR to bump image tag
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: "chore(k8s): bump image to ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
           title: "Bump image tag to ${{ steps.meta.outputs.tag }} (dev)"
