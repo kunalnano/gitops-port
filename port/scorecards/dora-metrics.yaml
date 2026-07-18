@@ -1,0 +1,95 @@
+# DORA Metrics Scorecard
+identifier: dora-metrics
+title: DORA Metrics Performance
+blueprint: service
+levels:
+  - color: red
+    title: Low Performer
+  - color: yellow
+    title: Medium Performer
+  - color: lightGreen
+    title: High Performer
+  - color: green
+    title: Elite Performer
+rules:
+  - identifier: deployment-frequency-elite
+    title: Daily Deployments
+    level: Elite Performer
+    query:
+      combinator: and
+      conditions:
+        - property: deploymentFrequency
+          operator: >=
+          value: 7
+          
+  - identifier: deployment-frequency-high
+    title: Weekly Deployments
+    level: High Performer
+    query:
+      combinator: and
+      conditions:
+        - property: deploymentFrequency
+          operator: >=
+          value: 1
+        - property: deploymentFrequency
+          operator: <
+          value: 7
+          
+  - identifier: lead-time-elite
+    title: Lead Time < 1 Day
+    level: Elite Performer
+    query:
+      combinator: and
+      conditions:
+        - property: leadTime
+          operator: <
+          value: 24
+          
+  - identifier: lead-time-high
+    title: Lead Time < 1 Week
+    level: High Performer
+    query:
+      combinator: and
+      conditions:
+        - property: leadTime
+          operator: <
+          value: 168
+        - property: leadTime
+          operator: >=
+          value: 24
+          
+  - identifier: mttr-elite
+    title: MTTR < 1 Hour
+    level: Elite Performer
+    query:
+      combinator: and
+      conditions:
+        - property: mttr
+          operator: <
+          value: 60
+          
+  - identifier: mttr-high
+    title: MTTR < 1 Day
+    level: High Performer
+    query:
+      combinator: and
+      conditions:
+        - property: mttr
+          operator: <
+          value: 1440
+        - property: mttr
+          operator: >=
+          value: 60
+          
+  - identifier: change-failure-rate-elite
+    title: Low Change Failure Rate
+    level: Elite Performer
+    query:
+      combinator: and
+      conditions:
+        - property: securityScore
+          operator: >=
+          value: 90
+        - property: health
+          operator: =
+          value: healthy

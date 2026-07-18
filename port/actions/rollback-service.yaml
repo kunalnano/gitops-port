@@ -1,0 +1,56 @@
+# Rollback Service Action
+identifier: rollback_service
+title: Rollback Service
+icon: Undo
+description: Rollback to the previous version
+target: service
+invocationMethod:
+  type: GITHUB
+  organization: "{{ github_org }}"
+  repository: gitops-port
+  workflow: port-rollback.yml
+  workflowInputs:
+    service: "{{ .entity.identifier }}"
+    environment: "{{ .entity.properties.environment }}"
+    previousVersion: "{{ .entity.properties.previousVersion }}"
+    currentVersion: "{{ .entity.properties.version }}"
+    reason: "{{ .inputs.reason }}"
+    triggeredBy: "{{ .trigger.by.user.email }}"
+userInputs:
+  properties:
+    reason:
+      type: string
+      title: Rollback Reason
+      description: Why are you rolling back?
+      enum:
+        - Performance degradation
+        - Application errors
+        - Security issue
+        - Failed health checks
+        - Customer impact
+        - Other
+    severity:
+      type: string
+      title: Incident Severity
+      enum:
+        - P1 - Critical
+        - P2 - High
+        - P3 - Medium
+        - P4 - Low
+      default: P3 - Medium
+    notifySlack:
+      type: boolean
+      title: Notify Slack
+      default: true
+      description: Send notification to team Slack channel
+  required:
+    - reason
+    - severity
+requiredPermission: rollback:production
+# Instant approval for rollbacks due to criticality
+automations:
+  - type: CREATE_INCIDENT
+    conditions:
+      - property: severity
+        operator: IN
+        value: ["P1 - Critical", "P2 - High"]

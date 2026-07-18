@@ -1,0 +1,63 @@
+# ArgoCD Application Blueprint
+# This blueprint represents ArgoCD applications and their sync status
+identifier: argocdApp
+title: ArgoCD Application
+icon: Argo
+schema:
+  properties:
+    gitRepo:
+      type: string
+      format: uri
+      title: Git Repository
+      description: Source repository URL
+    gitPath:
+      type: string
+      title: Git Path
+      description: Path within the repository
+    gitRevision:
+      type: string
+      title: Git Revision
+      description: Target revision (branch/tag/commit)
+    syncStatus:
+      type: string
+      enum: [Synced, OutOfSync, Unknown]
+      enumColors:
+        Synced: green
+        OutOfSync: red
+        Unknown: grey
+      title: Sync Status
+    healthStatus:
+      type: string
+      enum: [Healthy, Progressing, Degraded, Suspended, Missing, Unknown]
+      enumColors:
+        Healthy: green
+        Progressing: yellow
+        Degraded: red
+        Suspended: orange
+        Missing: red
+        Unknown: grey
+      title: Health Status
+    namespace:
+      type: string
+      title: Target Namespace
+    cluster:
+      type: string
+      title: Target Cluster
+    lastSyncTime:
+      type: string
+      format: date-time
+      title: Last Sync Time
+    syncPolicy:
+      type: object
+      title: Sync Policy
+      description: Automated sync configuration
+  required:
+    - gitRepo
+    - syncStatus
+    - healthStatus
+relations:
+  service:
+    title: Manages Service
+    target: service
+    required: false
+    many: false

@@ -1,0 +1,50 @@
+# Deploy Service Action
+# Triggers a deployment by updating the Git repository
+identifier: deploy_service
+title: Deploy Service
+icon: Deploy
+description: Deploy a new version of the service
+target: service
+invocationMethod:
+  type: GITHUB
+  organization: "{{ github_org }}"  # Replace with your org
+  repository: gitops-port
+  workflow: port-deploy.yml
+  workflowInputs:
+    service: "{{ .entity.identifier }}"
+    environment: "{{ .entity.properties.environment }}"
+    version: "{{ .inputs.version }}"
+    deployer: "{{ .trigger.by.user.email }}"
+userInputs:
+  properties:
+    version:
+      type: string
+      title: Version/Tag
+      description: Docker image tag to deploy
+      pattern: "^[a-zA-Z0-9._-]+$"
+    deploymentType:
+      type: string
+      title: Deployment Type
+      enum: 
+        - standard
+        - canary
+        - blue-green
+      default: standard
+    reason:
+      type: string
+      title: Deployment Reason
+      description: Why are you deploying this version?
+  required:
+    - version
+    - deploymentType
+    - reason
+approvalNotification:
+  type: EMAIL
+approvalPolicy:
+  - requiredApprovers:
+      - platform-team@company.com
+    tier: Production
+    conditions:
+      - property: environment
+        operator: EQUALS
+        value: production

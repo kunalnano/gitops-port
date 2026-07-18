@@ -1,0 +1,108 @@
+# ArgoCD Notifications ConfigMap
+# Apply this to your ArgoCD namespace to enable webhook notifications to Port via GitHub
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+data:
+  # GitHub webhook service (will trigger our GitHub Actions workflow)
+  service.webhook.github: |
+    url: https://api.github.com/repos/OWNER/gitops-port/dispatches
+    headers:
+    - name: Authorization
+      value: token $github-token
+    - name: Accept
+      value: application/vnd.github.v3+json
+    - name: Content-Type
+      value: application/json
+      
+  # Template for sync status changes
+  template.app-sync-status: |
+    webhook:
+      github:
+        method: POST
+        body: |
+          {
+            "event_type": "argocd-sync",
+            "client_payload": {
+              "app_name": "{{.app.metadata.name}}",
+              "sync_status": "{{.app.status.sync.status}}",
+              "health_status": "{{.app.status.health.status}}",
+              "revision": "{{.app.status.sync.revision}}",
+              "namespace": "{{.app.spec.destination.namespace}}",
+              "timestamp": "{{.time}}"
+            }
+          }
+          
+  # Template for deployment completed
+  template.app-deployed: |
+    webhook:
+      github:
+        method: POST
+        body: |
+          {
+            "event_type": "argocd-sync",
+            "client_payload": {
+              "app_name": "{{.app.metadata.name}}",
+              "sync_status": "Synced",
+              "health_status": "{{.app.status.health.status}}",
+              "revision": "{{.app.status.sync.revision}}",
+              "namespace": "{{.app.spec.destination.namespace}}",
+              "timestamp": "{{.time}}",
+              "message": "Deployment completed successfully"
+            }
+          }
+          
+  # Template for sync failed
+  template.app-sync-failed: |
+    webhook:
+      github:
+        method: POST
+        body: |
+          {
+            "event_type": "argocd-sync",
+            "client_payload": {
+              "app_name": "{{.app.metadata.name}}",
+              "sync_status": "OutOfSync",
+              "health_status": "Degraded",
+              "revision": "{{.app.status.sync.revision}}",
+              "namespace": "{{.app.spec.destination.namespace}}",
+              "timestamp": "{{.time}}",
+              "message": "Sync failed: {{.app.status.operationState.message}}"
+            }
+          }
+          
+  # Triggers - when to send notifications
+  trigger.on-sync-status-unknown: |
+    - when: app.status.sync.status == 'Unknown'
+      send: [app-sync-status]
+  trigger.on-deployed: |
+    - when: app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
+      send: [app-deployed]
+  trigger.on-sync-failed: |
+    - when: app.status.operationState.phase in ['Error', 'Failed']
+      send: [app-sync-failed]
+  trigger.on-health-degraded: |
+    - when: app.status.health.status == 'Degraded'
+      send: [app-sync-status]
+      
+  # Default subscriptions for all applications
+  defaultSubscriptions: |
+    - recipients:
+      - github
+      triggers:
+      - on-deployed
+      - on-sync-failed
+      - on-health-degraded
+      
+---
+# Secret for GitHub token
+apiVersion: v1
+kind: Secret
+metadata:
+  name: argocd-notifications-secret
+  namespace: argocd
+type: Opaque
+stringData:
+  github-token: YOUR_GITHUB_PAT  # Replace with a GitHub Personal Access Token with repo scope

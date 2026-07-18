@@ -1,0 +1,62 @@
+name: ArgoCD Webhook Handler
+
+on:
+  repository_dispatch:
+    types: [argocd-sync]
+
+jobs:
+  update-port:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Parse ArgoCD Event
+        id: parse
+        run: |
+          echo "APP_NAME=${{ github.event.client_payload.app_name }}" >> $GITHUB_OUTPUT
+          echo "SYNC_STATUS=${{ github.event.client_payload.sync_status }}" >> $GITHUB_OUTPUT
+          echo "HEALTH_STATUS=${{ github.event.client_payload.health_status }}" >> $GITHUB_OUTPUT
+          echo "REVISION=${{ github.event.client_payload.revision }}" >> $GITHUB_OUTPUT
+          echo "NAMESPACE=${{ github.event.client_payload.namespace }}" >> $GITHUB_OUTPUT
+          
+      - name: Update ArgoCD App Entity in Port
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: ${{ steps.parse.outputs.APP_NAME }}
+          blueprint: argocdApp
+          properties: |
+            {
+              "gitRepo": "https://github.com/${{ github.repository }}",
+              "gitPath": "k8s/overlays/${{ contains(steps.parse.outputs.APP_NAME, 'prod') && 'prod' || 'dev' }}",
+              "gitRevision": "${{ steps.parse.outputs.REVISION }}",
+              "syncStatus": "${{ steps.parse.outputs.SYNC_STATUS }}",
+              "healthStatus": "${{ steps.parse.outputs.HEALTH_STATUS }}",
+              "namespace": "${{ steps.parse.outputs.NAMESPACE }}",
+              "cluster": "https://kubernetes.default.svc",
+              "lastSyncTime": "${{ github.event.client_payload.timestamp }}",
+              "syncPolicy": {
+                "automated": true,
+                "prune": true,
+                "selfHeal": true
+              }
+            }
+            
+      - name: Update Service Entity Sync Status
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: demo-app-${{ contains(steps.parse.outputs.APP_NAME, 'prod') && 'prod' || 'dev' }}
+          blueprint: service
+          properties: |
+            {
+              "health": "${{ steps.parse.outputs.HEALTH_STATUS == 'Healthy' && 'healthy' || (steps.parse.outputs.HEALTH_STATUS == 'Progressing' && 'unknown' || 'degraded') }}"
+            }
+          relations: |
+            {
+              "argoApp": "${{ steps.parse.outputs.APP_NAME }}"
+            }

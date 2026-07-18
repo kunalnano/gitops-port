@@ -1,0 +1,84 @@
+# Production Readiness Scorecard
+identifier: production-readiness
+title: Production Readiness
+blueprint: service
+levels:
+  - color: red
+    title: Not Ready
+  - color: yellow
+    title: Partially Ready
+  - color: green
+    title: Production Ready
+rules:
+  - identifier: has-health-checks
+    title: Has Health Checks
+    level: Production Ready
+    query:
+      combinator: and
+      conditions:
+        - property: health
+          operator: !=
+          value: unknown
+    
+  - identifier: has-runbook
+    title: Has Runbook Documentation
+    level: Production Ready
+    query:
+      combinator: and
+      conditions:
+        - property: runbook
+          operator: isNotEmpty
+    
+  - identifier: has-owner
+    title: Has Defined Owner
+    level: Production Ready
+    query:
+      combinator: and
+      conditions:
+        - property: owner
+          operator: isNotEmpty
+    
+  - identifier: has-monitoring
+    title: Has Monitoring Setup
+    level: Production Ready
+    query:
+      combinator: and
+      conditions:
+        - property: pagerdutyService
+          operator: isNotEmpty
+        - property: slackChannel
+          operator: isNotEmpty
+    
+  - identifier: resource-limits
+    title: Has Resource Limits
+    level: Production Ready
+    query:
+      combinator: and
+      conditions:
+        - property: cpu
+          operator: isNotEmpty
+        - property: memory
+          operator: isNotEmpty
+    
+  - identifier: multi-replica
+    title: Multi-Replica for HA
+    level: Production Ready
+    query:
+      combinator: or
+      conditions:
+        - property: environment
+          operator: !=
+          value: production
+        - property: replicas
+          operator: >=
+          value: 2
+    
+  - identifier: secure
+    title: Security Score Above 70
+    level: Production Ready
+    query:
+      combinator: and
+      conditions:
+        - property: securityScore
+          operator: >=
+          value: 70

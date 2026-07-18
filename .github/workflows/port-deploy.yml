@@ -1,0 +1,132 @@
+name: Port Deploy Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service identifier'
+        required: true
+      environment:
+        description: 'Target environment'
+        required: true
+      version:
+        description: 'Version to deploy'
+        required: true
+      deployer:
+        description: 'Who triggered the deployment'
+        required: true
+      port_run_id:
+        description: 'Port run ID'
+        required: false
+
+env:
+  IMAGE_OWNER: ${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        
+      - name: Report deployment started to Port
+        if: ${{ inputs.port_run_id }}
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          logMessage: "🚀 Starting deployment of ${{ inputs.version }} to ${{ inputs.environment }}"
+          
+      - name: Update Kubernetes manifests
+        run: |
+          # Update the image tag in the appropriate overlay
+          if [ "${{ inputs.environment }}" == "production" ]; then
+            OVERLAY_PATH="k8s/overlays/prod"
+          else
+            OVERLAY_PATH="k8s/overlays/dev"
+          fi
+          
+          # Update kustomization.yaml with new image tag
+          cd $OVERLAY_PATH
+          cat > image-patch.yaml << EOF
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: demo-app
+          spec:
+            template:
+              spec:
+                containers:
+                - name: demo-app
+                  image: ghcr.io/${{ env.IMAGE_OWNER }}/gitops-demo-app:${{ inputs.version }}
+          EOF
+          
+          # Update kustomization.yaml to include the patch
+          if ! grep -q "image-patch.yaml" kustomization.yaml; then
+            echo "  - image-patch.yaml" >> kustomization.yaml
+          fi
+          
+      - name: Create Pull Request
+        id: create-pr
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "Deploy ${{ inputs.version }} to ${{ inputs.environment }}"
+          title: "🚀 Deploy ${{ inputs.version }} to ${{ inputs.environment }}"
+          body: |
+            ## Deployment Request
+            
+            **Service:** ${{ inputs.service }}
+            **Environment:** ${{ inputs.environment }}
+            **Version:** ${{ inputs.version }}
+            **Triggered by:** ${{ inputs.deployer }}
+            **Port Run ID:** ${{ inputs.port_run_id }}
+            
+            ### Checklist
+            - [ ] Image exists in registry
+            - [ ] Security scans passed
+            - [ ] Integration tests passed
+            - [ ] Rollback plan documented
+            
+            ### ArgoCD Sync
+            Once merged, ArgoCD will automatically sync this deployment.
+            
+            Monitor the deployment at:
+            - ArgoCD: https://argocd.example.com/applications/${{ inputs.service }}-${{ inputs.environment }}
+            - Port: https://app.getport.io/services/${{ inputs.service }}
+          branch: deploy-${{ inputs.environment }}-${{ inputs.version }}-${{ github.run_number }}
+          delete-branch: true
+          
+      - name: Update Port entity
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: ${{ inputs.service }}
+          blueprint: service
+          properties: |
+            {
+              "version": "${{ inputs.version }}",
+              "lastDeployment": "${{ github.event.head_commit.timestamp || github.run_started_at }}"
+            }
+            
+      - name: Report deployment completed to Port
+        if: ${{ inputs.port_run_id }}
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          logMessage: "✅ Deployment PR created: ${{ steps.create-pr.outputs.pull-request-url }}"
+          link: ${{ steps.create-pr.outputs.pull-request-url }}

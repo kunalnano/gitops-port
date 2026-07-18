@@ -1,0 +1,142 @@
+# Enhanced Service Blueprint with GitOps Integration
+identifier: service
+title: Service
+icon: Service
+schema:
+  properties:
+    name:
+      type: string
+      title: Service Name
+    owner:
+      type: string
+      title: Owner Team
+    repository:
+      type: string
+      format: uri
+      title: Source Repository
+    image:
+      type: string
+      title: Container Image
+    environment:
+      type: string
+      enum: [development, staging, production]
+      enumColors:
+        development: blue
+        staging: yellow
+        production: green
+      title: Environment
+    version:
+      type: string
+      title: Current Version
+    previousVersion:
+      type: string
+      title: Previous Version
+      description: For rollback tracking
+    url:
+      type: string
+      format: uri
+      title: Service URL
+    health:
+      type: string
+      enum: [unknown, healthy, degraded, unhealthy]
+      enumColors:
+        healthy: green
+        degraded: yellow
+        unhealthy: red
+        unknown: grey
+      title: Health Status
+    securityScore:
+      type: number
+      minimum: 0
+      maximum: 100
+      title: Security Score
+      description: Aggregated from Trivy, CodeQL, Gitleaks
+    lastDeployment:
+      type: string
+      format: date-time
+      title: Last Deployment Time
+    deploymentFrequency:
+      type: number
+      title: Deployments Per Week
+    leadTime:
+      type: number
+      title: Lead Time (hours)
+      description: Time from commit to production
+    mttr:
+      type: number
+      title: MTTR (minutes)
+      description: Mean Time To Recovery
+    replicas:
+      type: number
+      title: Current Replicas
+    cpu:
+      type: string
+      title: CPU Request
+    memory:
+      type: string
+      title: Memory Request
+    pagerdutyService:
+      type: string
+      title: PagerDuty Service
+      format: uri
+    slackChannel:
+      type: string
+      title: Slack Channel
+    runbook:
+      type: string
+      format: uri
+      title: Runbook URL
+    vulnerabilities:
+      type: object
+      title: Vulnerability Summary
+      description: From Trivy scans
+      properties:
+        critical:
+          type: number
+        high:
+          type: number
+        medium:
+          type: number
+        low:
+          type: number
+  required:
+    - name
+    - environment
+    - owner
+relations:
+  argoApp:
+    title: Managed by ArgoCD App
+    target: argocdApp
+    required: false
+    many: false
+  dependencies:
+    title: Depends On
+    target: service
+    required: false
+    many: true
+calculatedProperties:
+  isProduction:
+    title: Is Production
+    calculation: .properties.environment == "production"
+    type: boolean
+  needsAttention:
+    title: Needs Attention
+    calculation: .properties.health != "healthy" or .properties.securityScore < 70
+    type: boolean
+  doraMetrics:
+    title: DORA Metrics Status
+    calculation: |
+      if .properties.deploymentFrequency > 7 and .properties.leadTime < 24 and .properties.mttr < 60 
+      then "Elite" 
+      elif .properties.deploymentFrequency > 1 and .properties.leadTime < 168 
+      then "High" 
+      else "Medium" 
+      end
+    type: string
+mirrorProperties:
+  syncStatus:
+    title: ArgoCD Sync Status
+    path: argoApp.syncStatus
+  gitRevision:
+    title: Git Revision
+    path: argoApp.gitRevision

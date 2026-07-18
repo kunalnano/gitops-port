@@ -1,0 +1,151 @@
+name: Port Rollback Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service identifier'
+        required: true
+      environment:
+        description: 'Target environment'
+        required: true
+      previousVersion:
+        description: 'Version to rollback to'
+        required: true
+      currentVersion:
+        description: 'Current version (for tracking)'
+        required: true
+      reason:
+        description: 'Rollback reason'
+        required: true
+      triggeredBy:
+        description: 'Who triggered the rollback'
+        required: true
+      port_run_id:
+        description: 'Port run ID'
+        required: false
+
+env:
+  IMAGE_OWNER: ${{ vars.IMAGE_OWNER != '' && vars.IMAGE_OWNER || github.repository_owner }}
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        
+      - name: Report rollback started to Port
+        if: ${{ inputs.port_run_id }}
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          logMessage: "⏪ Starting rollback from ${{ inputs.currentVersion }} to ${{ inputs.previousVersion }}"
+          
+      - name: Update Kubernetes manifests
+        run: |
+          # Update the image tag in the appropriate overlay
+          if [ "${{ inputs.environment }}" == "production" ]; then
+            OVERLAY_PATH="k8s/overlays/prod"
+          else
+            OVERLAY_PATH="k8s/overlays/dev"
+          fi
+          
+          # Update or create image patch with rollback version
+          cd $OVERLAY_PATH
+          cat > image-patch.yaml << EOF
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: demo-app
+          spec:
+            template:
+              spec:
+                containers:
+                - name: demo-app
+                  image: ghcr.io/${{ env.IMAGE_OWNER }}/gitops-demo-app:${{ inputs.previousVersion }}
+          EOF
+          
+          # Ensure patch is in kustomization.yaml
+          if ! grep -q "image-patch.yaml" kustomization.yaml; then
+            echo "  - image-patch.yaml" >> kustomization.yaml
+          fi
+          
+      - name: Create Pull Request (Auto-merge for rollback)
+        id: create-pr
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "🚨 ROLLBACK: ${{ inputs.currentVersion }} → ${{ inputs.previousVersion }} in ${{ inputs.environment }}"
+          title: "🚨 ROLLBACK: ${{ inputs.environment }} from ${{ inputs.currentVersion }} to ${{ inputs.previousVersion }}"
+          body: |
+            ## 🚨 Emergency Rollback
+            
+            **Service:** ${{ inputs.service }}
+            **Environment:** ${{ inputs.environment }}
+            **Rolling back from:** ${{ inputs.currentVersion }}
+            **Rolling back to:** ${{ inputs.previousVersion }}
+            **Reason:** ${{ inputs.reason }}
+            **Triggered by:** ${{ inputs.triggeredBy }}
+            
+            ### Auto-merge enabled for rollbacks
+            This PR will be auto-merged to expedite the rollback process.
+            
+            ### Post-rollback actions
+            - [ ] Verify service health
+            - [ ] Check metrics and logs
+            - [ ] Create incident report
+            - [ ] Schedule root cause analysis
+            
+          branch: rollback-${{ inputs.environment }}-${{ github.run_number }}
+          delete-branch: true
+          labels: |
+            rollback
+            ${{ inputs.environment }}
+            urgent
+            
+      - name: Auto-merge rollback PR
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge ${{ steps.create-pr.outputs.pull-request-number }} \
+            --merge \
+            --admin \
+            --subject "Auto-merged rollback PR"
+            
+      - name: Update Port entity with rollback
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: UPSERT
+          identifier: ${{ inputs.service }}
+          blueprint: service
+          properties: |
+            {
+              "version": "${{ inputs.previousVersion }}",
+              "previousVersion": "${{ inputs.currentVersion }}",
+              "health": "degraded",
+              "lastDeployment": "${{ github.event.head_commit.timestamp || github.run_started_at }}"
+            }
+            
+      - name: Report rollback completed to Port
+        if: ${{ inputs.port_run_id }}
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: ${{ secrets.PORT_BASE_URL }}
+          operation: PATCH_RUN
+          runId: ${{ inputs.port_run_id }}
+          logMessage: "✅ Rollback completed and auto-merged"
